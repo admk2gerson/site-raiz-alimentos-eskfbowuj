@@ -3,19 +3,23 @@ export const SITE_LINKS = {
   instagram: 'https://www.instagram.com/raizprodutosalimenticios',
 } as const
 
+/** Logo original enviado pelo cliente (tacho de ferro com chamas, fundo branco — lê bem sobre superfícies claras). */
+export const LOGO_RAIZ =
+  'https://dagtlwojkqyivnjgveda.supabase.co/storage/v1/object/public/message-attachments/47c6ea27-b9e5-426d-aefa-cd319f77dd14/logoraizalimentos-063cc.jpg'
+
 const img = (w: number, h: number, q: string) =>
-  `https://img.usecurling.com/p/${w}/${h}?q=${encodeURIComponent(q)}&color=black`
+  `https://img.usecurling.com/p/${w}/${h}?q=${encodeURIComponent(q)}`
 
 export const SITE_IMAGES = {
-  hero: img(1200, 1400, 'cast iron pan fire flames'),
-  bancada: img(900, 1100, 'rustic kitchen wooden counter'),
-  ingredientes: img(900, 1100, 'farm table ingredients wooden'),
-  torresmo: img(1000, 750, 'pork cracklings rustic'),
-  cachaca: img(1000, 750, 'cachaca bottle distillery'),
-  'kit-presente': img(1000, 750, 'gift box artisan food'),
-  farinha: img(1000, 750, 'cassava flour bowl wooden'),
-  geleia: img(1000, 750, 'jam jar homemade'),
-  molho: img(1000, 750, 'hot sauce bottle chili'),
+  hero: img(1200, 1400, 'rustic clay pots kitchen wooden table'),
+  bancada: img(900, 1100, 'artisan hands pottery craft'),
+  ingredientes: img(900, 1100, 'farm fresh ingredients wooden crate'),
+  torresmo: img(1000, 750, 'pork cracklings rustic wooden board'),
+  cachaca: img(1000, 750, 'artisan glass bottle wooden barrel'),
+  'kit-presente': img(1000, 750, 'kraft gift box jute twine'),
+  farinha: img(1000, 750, 'cassava flour rustic bowl'),
+  geleia: img(1000, 750, 'homemade jam jar linen'),
+  molho: img(1000, 750, 'chili peppers sauce jar rustic'),
 } as const
 
 export type ProductImageKey = keyof typeof SITE_IMAGES
@@ -24,3 +28,6 @@ export type ProductImageKey = keyof typeof SITE_IMAGES
 export function getProductImage(produto: { foto: string }): string {
   return SITE_IMAGES[produto.foto as ProductImageKey] ?? SITE_IMAGES.ingredientes
 }
+
+/** Aviso obrigatório para bebidas alcoólicas (cachaça). */
+export const AVISO_18 = 'Venda proibida para menores de 18 anos.'

@@ -1,233 +1,208 @@
 import { useEffect } from 'react'
-import { ArrowUpRight, Flame, Instagram, MapPin, PackageCheck, ShoppingBag } from 'lucide-react'
+import { ArrowUpRight, Instagram, MapPin, ShoppingBag, Sprout, Star } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import logoRaiz from '@/assets/raiz-logo.svg'
-import { SITE_IMAGES, SITE_LINKS } from '@/lib/site'
+import { LOGO_RAIZ, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
 import { useReveal } from '@/hooks/use-reveal'
 
-const pilares = [
+const VALORES = [
   {
-    numero: '01',
-    titulo: 'Feito com cuidado',
+    icone: Sprout,
+    titulo: 'Artesanal de verdade',
     texto:
-      'Cada receita recebe atenção de perto, do preparo à apresentação. Nada sai da casa sem estar no ponto.',
+      'Nada de produção em série: cada lote passa pelas nossas mãos, do preparo ao engarrafamento.',
   },
   {
-    numero: '02',
-    titulo: 'Tradição viva',
+    icone: Star,
+    titulo: 'Receita de família',
     texto:
-      'Valorizamos os sabores que todo mundo conhece e o jeito artesanal de fazer bem-feito, no tempo certo.',
+      'O ponto do torresmo, o tempo da cachaça e a doçura da geleia vêm de receitas guardadas há gerações.',
   },
   {
-    numero: '03',
-    titulo: 'Qualidade sempre',
-    texto: 'Capricho, bons ingredientes e consistência em tudo o que leva o nome Raiz.',
+    icone: MapPin,
+    titulo: 'Raiz no interior',
+    texto:
+      'Somos de Bragança Paulista e Vargem/SP — e levamos esse sabor para todo o Brasil pela loja online.',
   },
 ]
 
-const Sobre = () => {
-  const raizRef = useReveal<HTMLDivElement>()
+export default function Sobre() {
+  const rootRef = useReveal<HTMLDivElement>()
 
   useEffect(() => {
-    document.title = 'Sobre a Raiz | Produtos artesanais'
+    document.title = 'Sobre | Raiz Produtos Alimentícios'
   }, [])
 
   return (
-    <div ref={raizRef}>
-      {/* ABERTURA — história */}
-      <section className="grain relative overflow-hidden border-b border-border bg-coal pb-20 pt-40 sm:pb-24 sm:pt-48">
-        <div
-          className="absolute -top-24 left-1/4 h-80 w-[36rem] max-w-full rounded-full bg-flame/15 blur-[120px]"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <p className="reveal is-visible font-mono text-[0.7rem] uppercase tracking-[0.4em] text-flame">
-            Nossa história
-          </p>
-          <h1 className="reveal is-visible mt-5 max-w-5xl font-display text-6xl uppercase leading-[0.9] sm:text-7xl lg:text-8xl">
-            Sabor que vem
-            <br />
-            da origem
-          </h1>
-          <div className="reveal is-visible mt-9 max-w-2xl space-y-5 text-lg leading-relaxed text-foreground/70">
-            <p>
-              A Raiz nasceu do desejo de manter vivas as receitas que atravessam encontros, cozinhas
-              e gerações. Produzimos torresmo, cachaça, geleias e delícias da casa com o cuidado de
-              quem acredita que comida boa tem história.
-            </p>
-            <p>
-              Nosso trabalho une simplicidade, qualidade e identidade. É comida artesanal feita para
-              chegar à mesa com presença — e para transformar qualquer ocasião em um bom motivo para
-              compartilhar.
+    <div ref={rootRef}>
+      {/* Cabeçalho com o logo original em placa branca */}
+      <section className="relative overflow-hidden bg-linho pb-16 pt-36 md:pb-20 md:pt-44">
+        <div className="textura-linho absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-12">
+          <div>
+            <span className="carimbo inline-flex text-xs text-oliva">Nossa história</span>
+            <h1 className="mt-6 font-display text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+              Uma cozinha de tacho,
+              <br />
+              <span className="italic text-terracota">com raiz no interior</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              A Raiz nasceu na cozinha de casa, entre Bragança Paulista e Vargem/SP. Do torresmo
+              frito no tacho de ferro às geleias engarrafadas à mão, tudo o que produzimos carrega o
+              mesmo cuidado: fazer devagar, fazer bem, fazer com alma.
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* MANIFESTO COM LOGO */}
-      <section
-        className="border-b border-border bg-char py-24 sm:py-32"
-        aria-labelledby="manifesto-title"
-      >
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[auto_1fr] lg:gap-20 lg:px-12">
-          <div className="reveal bg-ash p-8 sm:p-10">
+          <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-white px-10 py-12 shadow-elevation">
             <img
-              src={logoRaiz}
-              alt="Raiz Produtos Alimentícios — tacho de ferro com chamas"
+              src={LOGO_RAIZ}
+              alt="Logo da Raiz: tacho de ferro sobre chamas com a palavra RAIZ"
               width={500}
               height={250}
+              className="h-auto w-56 mix-blend-multiply sm:w-72"
               loading="lazy"
               decoding="async"
-              className="h-40 w-auto sm:h-52"
             />
-          </div>
-          <div className="reveal">
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.4em] text-flame">
-              O que nos guia
-            </p>
-            <h2
-              id="manifesto-title"
-              className="mt-5 font-display text-5xl uppercase leading-[0.95] sm:text-6xl"
-            >
-              Artesanal
-              <br />
-              em cada detalhe
-            </h2>
-            <blockquote className="mt-8 border-l-2 border-flame pl-6 font-display text-2xl uppercase leading-snug text-foreground/90 sm:text-3xl">
-              “O sabor autêntico da tradição.”
-            </blockquote>
           </div>
         </div>
       </section>
 
-      {/* PILARES */}
-      <section className="py-24 sm:py-32" aria-labelledby="pilares-title">
+      {/* Narrativa com imagem */}
+      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 sm:px-8 md:py-24 lg:grid-cols-2 lg:px-12">
+        <div className="reveal">
+          <p className="font-carimbo text-[0.65rem] text-terracota">Como tudo começou</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+            O tacho de ferro que virou marca
+          </h2>
+          <p className="mt-6 leading-relaxed text-muted-foreground">
+            O tacho de ferro passava gerações na família, sempre no fogo, sempre cheio. Foi nele que
+            o primeiro torresmo da Raiz foi feito — e é ele que estampa o nosso logo até hoje. O que
+            começou como receita de domingo entre vizinhos virou uma cozinha de produção artesanal,
+            com os mesmos gestos e o mesmo capricho.
+          </p>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            Hoje o catálogo cresceu: cachaça artesanal, kit presente, farinha de mandioca, geleias e
+            molhos — todos preparados em pequenos lotes, com a calma que o artesanato pede.
+          </p>
+        </div>
+        <div className="relative reveal">
+          <img
+            src={SITE_IMAGES.hero}
+            alt="Panelas de barro e utensílios rústicos sobre mesa de madeira"
+            width={1200}
+            height={1400}
+            loading="lazy"
+            decoding="async"
+            className="borda-viva aspect-[5/6] w-full rounded-2xl object-cover"
+          />
+          <div className="fita-kraft absolute -bottom-5 right-8 rounded-lg bg-white px-5 py-3 shadow-elevation">
+            <p className="font-carimbo text-[0.65rem] text-foreground/70">Desde o primeiro lote</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Valores artesanais */}
+      <section aria-labelledby="titulo-valores" className="bg-kraft py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <ul
-            role="list"
-            className="reveal grid gap-px border border-border bg-border md:grid-cols-3"
-          >
-            {pilares.map((pilar) => (
-              <li key={pilar.numero} className="bg-card p-8 sm:p-10">
-                <p className="font-mono text-xs text-flame">{pilar.numero}</p>
-                <h3 className="mt-4 font-display text-3xl uppercase">{pilar.titulo}</h3>
-                <p className="mt-3 leading-relaxed text-foreground/70">{pilar.texto}</p>
+          <div className="mx-auto max-w-2xl text-center reveal">
+            <p className="font-carimbo text-[0.65rem] text-terracota">O que não muda</p>
+            <h2
+              id="titulo-valores"
+              className="mt-3 font-display text-3xl font-semibold text-foreground sm:text-4xl"
+            >
+              Nossos valores
+            </h2>
+          </div>
+          <ul className="mt-14 grid gap-8 md:grid-cols-3">
+            {VALORES.map((valor) => (
+              <li
+                key={valor.titulo}
+                className="reveal borda-viva rounded-2xl bg-card p-8 text-center"
+              >
+                <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-oliva/10 text-oliva">
+                  <valor.icone className="size-6" aria-hidden="true" />
+                </span>
+                <h3 className="mt-6 font-display text-2xl font-semibold text-foreground">
+                  {valor.titulo}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{valor.texto}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* REGIÃO E VENDAS */}
-      <section
-        className="border-y border-border bg-char py-24 sm:py-32"
-        aria-labelledby="onde-title"
-      >
-        <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:px-12">
-          <div className="reveal relative aspect-[4/5] max-h-[34rem] overflow-hidden border border-border">
-            <img
-              src={SITE_IMAGES.bancada}
-              alt="Cozinha rústica com bancada de madeira para produção artesanal"
-              width={1200}
-              height={900}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover grayscale"
-            />
-            <div className="absolute bottom-0 left-0 right-0 border-t border-border bg-coal/85 p-6 backdrop-blur-sm">
-              <p className="font-display text-2xl uppercase text-white">
-                Produção artesanal, com qualidade
+      {/* Região de vendas */}
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24 lg:px-12">
+        <div className="borda-viva relative overflow-hidden rounded-2xl bg-linho">
+          <div className="textura-linho absolute inset-0" aria-hidden="true" />
+          <div className="relative grid gap-10 p-10 md:grid-cols-[1fr_auto] md:items-center md:p-14">
+            <div>
+              <p className="font-carimbo text-[0.65rem] text-oliva">Onde encontrar</p>
+              <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+                Do interior de São Paulo para o Brasil
+              </h2>
+              <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">
+                Produzimos em Bragança Paulista e Vargem/SP. Quem está perto encontra nossos
+                produtos na região; quem está longe compra pela loja online e recebe em casa, em
+                qualquer estado do país.
+              </p>
+              <p className="mt-6 flex items-center gap-2 font-carimbo text-[0.65rem] text-foreground/70">
+                <MapPin className="size-4 text-terracota" aria-hidden="true" />
+                Bragança Paulista · Vargem/SP · entregas em todo o Brasil
               </p>
             </div>
-          </div>
-
-          <div className="reveal">
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.4em] text-flame">
-              De onde somos
-            </p>
-            <h2
-              id="onde-title"
-              className="mt-5 font-display text-5xl uppercase leading-[0.95] sm:text-6xl"
+            <span
+              className="carimbo hidden border-oliva text-oliva md:inline-flex"
+              aria-hidden="true"
             >
-              Perto de casa
-              <br />
-              ao alcance do Brasil
-            </h2>
-            <div className="mt-9 space-y-px border border-border bg-border">
-              <div className="flex items-start gap-4 bg-card p-6 sm:p-7">
-                <MapPin className="mt-1 size-6 shrink-0 text-flame" aria-hidden="true" />
-                <div>
-                  <h3 className="font-display text-2xl uppercase">Atuação local</h3>
-                  <p className="mt-1 leading-relaxed text-foreground/70">
-                    Bragança Paulista e Vargem, no interior de São Paulo.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 bg-card p-6 sm:p-7">
-                <PackageCheck className="mt-1 size-6 shrink-0 text-flame" aria-hidden="true" />
-                <div>
-                  <h3 className="font-display text-2xl uppercase">Loja online</h3>
-                  <p className="mt-1 leading-relaxed text-foreground/70">
-                    Vendas online com envio para todo o Brasil.
-                  </p>
-                </div>
-              </div>
-            </div>
+              Envio Nacional
+            </span>
           </div>
         </div>
       </section>
 
-      {/* CONTATO */}
-      <section className="py-24 sm:py-32" aria-labelledby="contato-title">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="reveal grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.4em] text-flame">
-                Contato
-              </p>
-              <h2
-                id="contato-title"
-                className="mt-5 font-display text-5xl uppercase leading-[0.95] sm:text-6xl"
+      {/* Contato */}
+      <section aria-labelledby="titulo-contato" className="bg-terracota py-16 text-creme md:py-20">
+        <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">
+          <h2 id="titulo-contato" className="font-display text-3xl font-semibold sm:text-4xl">
+            Vamos conversar?
+          </h2>
+          <p className="mt-4 text-creme/85">
+            Encomendas, revenda ou só um alô: fale com a gente pela loja ou acompanhe o dia a dia da
+            cozinha no Instagram.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <Button
+              asChild
+              size="lg"
+              className="min-h-14 rounded-full bg-creme px-8 font-carimbo text-xs text-terracota hover:bg-creme/90"
+            >
+              <a href={SITE_LINKS.loja} target="_blank" rel="noopener noreferrer">
+                <ShoppingBag className="size-5" aria-hidden="true" />
+                Loja online
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <span className="sr-only">(abre em nova aba)</span>
+              </a>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="min-h-14 rounded-full border-[1.5px] border-creme bg-transparent px-8 font-carimbo text-xs text-creme hover:bg-creme/10"
+            >
+              <a
+                href={SITE_LINKS.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram @raizprodutosalimenticios (abre em nova aba)"
               >
-                Vamos conversar?
-              </h2>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/70">
-                Acompanhe as novidades pelo Instagram ou acesse a loja online para conhecer sabores,
-                kits e disponibilidade.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4 sm:flex-row lg:justify-end">
-              <Button
-                asChild
-                size="lg"
-                className="min-h-14 bg-flame px-8 text-base font-bold uppercase tracking-widest text-background hover:bg-flame/90"
-              >
-                <a href={SITE_LINKS.loja} target="_blank" rel="noopener noreferrer">
-                  <ShoppingBag className="size-5" aria-hidden="true" />
-                  Loja online
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                  <span className="sr-only">(abre em nova aba)</span>
-                </a>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="min-h-14 border-foreground/40 bg-transparent px-8 text-base font-bold uppercase tracking-widest hover:border-flame hover:text-flame"
-              >
-                <a href={SITE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
-                  <Instagram className="size-5" aria-hidden="true" />
-                  @raizprodutosalimenticios
-                  <span className="sr-only">(abre em nova aba)</span>
-                </a>
-              </Button>
-            </div>
+                <Instagram className="size-5" aria-hidden="true" />
+                Instagram
+              </a>
+            </Button>
           </div>
         </div>
       </section>
     </div>
   )
 }
-
-export default Sobre

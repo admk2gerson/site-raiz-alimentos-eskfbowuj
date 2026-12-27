@@ -27,15 +27,17 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter var', 'SF Pro Display', 'system-ui', 'sans-serif'],
-        display: ['Anton', 'Archivo Black', 'Impact', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Space Mono', 'ui-monospace', 'monospace'],
+        sans: ['Work Sans', 'system-ui', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
       },
       colors: {
-        ash: 'hsl(var(--ash))',
-        char: 'hsl(var(--char))',
-        coal: 'hsl(var(--coal))',
-        flame: 'hsl(var(--flame))',
+        creme: 'hsl(var(--creme))',
+        linho: 'hsl(var(--linho))',
+        kraft: 'hsl(var(--kraft))',
+        madeira: 'hsl(var(--madeira))',
+        terracota: 'hsl(var(--terracota))',
+        'terracota-suave': 'hsl(var(--terracota-suave))',
+        oliva: 'hsl(var(--oliva))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -99,23 +101,10 @@ export default {
       boxShadow: {
         subtle: '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03)',
         elevation: '0 4px 20px rgba(0, 0, 0, 0.05)',
+        artesanato: '0 2px 0 0 hsl(var(--foreground) / 0.75)',
       },
       transitionTimingFunction: {
         apple: 'cubic-bezier(0.42, 0, 0.58, 1)',
-      },
-      keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
-        emberPulse: {
-          '0%, 100%': { opacity: '0.55' },
-          '50%': { opacity: '1' },
-        },
-      },
-      animation: {
-        marquee: 'marquee 28s linear infinite',
-        'ember-pulse': 'emberPulse 2.6s ease-in-out infinite',
       },
     },
   },
