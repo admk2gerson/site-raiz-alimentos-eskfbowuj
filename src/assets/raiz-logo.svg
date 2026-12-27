@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 250" role="img" aria-labelledby="title desc">
+  <title id="title">Raiz Produtos Alimentícios</title>
+  <desc id="desc">Tacho de ferro com tampa cercado por chamas e a palavra Raiz</desc>
+  <g fill="#050505">
+    <path d="M36 224c-17-31-7-61 12-87-2 28 7 35 16 47-4-29 9-55 24-73-4 35 22 43 12 83 16-19 18-39 15-60 26 31 33 59 18 90H36Z"/>
+    <path d="M464 224c17-31 7-61-12-87 2 28-7 35-16 47 4-29-9-55-24-73 4 35-22 43-12 83-16-19-18-39-15-60-26 31-33 59-18 90h97Z"/>
+    <path d="M108 224c-9-25-3-49 11-71-1 23 12 31 13 50 9-13 14-30 10-46 18 19 25 43 16 67h-50Z"/>
+    <path d="M392 224c9-25 3-49-11-71 1 23-12 31-13 50-9-13-14-30-10-46-18 19-25 43-16 67h50Z"/>
+    <path d="M238 14h36l8 37h-15l-5-24h-22l-5 24h-15l18-37Z"/>
+    <path d="M155 67c11-29 46-47 95-47s84 18 95 47H155Zm17-3h156c-17-17-44-27-78-27s-61 10-78 27Z" fill-rule="evenodd"/>
+    <rect x="142" y="65" width="216" height="25" rx="4"/>
+    <path d="M157 91h186l-12 100c-2 20-19 35-39 35h-84c-20 0-37-15-39-35L157 91Z"/>
+    <path d="M148 106h-23c-16 0-29 13-29 29s13 29 29 29h30l-3-21h-27a8 8 0 0 1 0-16h25l-2-21Zm204 0h23c16 0 29 13 29 29s-13 29-29 29h-30l3-21h27a8 8 0 0 0 0-16h-25l2-21Z"/>
+  </g>
+  <text x="250" y="194" fill="#fff" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="700" text-anchor="middle" letter-spacing="2">RAIZ</text>
+</svg>

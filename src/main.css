@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 42 24% 96%;
+    --foreground: 0 0% 5%;
+    --card: 40 24% 98%;
+    --card-foreground: 0 0% 5%;
+    --popover: 40 24% 98%;
+    --popover-foreground: 0 0% 5%;
+    --primary: 0 0% 5%;
+    --primary-foreground: 42 24% 96%;
+    --secondary: 36 16% 90%;
+    --secondary-foreground: 0 0% 8%;
+    --muted: 36 14% 88%;
+    --muted-foreground: 25 7% 34%;
+    --accent: 34 20% 85%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 30 10% 72%;
+    --input: 30 10% 72%;
+    --ring: 0 0% 5%;
+    --radius: 0.25rem;
+    --sidebar-background: 42 24% 96%;
+    --sidebar-foreground: 0 0% 5%;
+    --sidebar-primary: 0 0% 5%;
+    --sidebar-primary-foreground: 42 24% 96%;
+    --sidebar-accent: 36 16% 90%;
+    --sidebar-accent-foreground: 0 0% 5%;
+    --sidebar-border: 30 10% 72%;
+    --sidebar-ring: 0 0% 5%;
+    --chart-1: 0 0% 12%;
+    --chart-2: 0 0% 28%;
+    --chart-3: 0 0% 44%;
+    --chart-4: 0 0% 60%;
+    --chart-5: 0 0% 76%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .font-display {
+    font-family: 'Libre Baskerville', Georgia, serif;
+  }
+
+  ::selection {
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  section[aria-label='Notifications alt+T'] {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+@layer utilities {
+  .paper-grain {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .paper-grain::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    pointer-events: none;
+    opacity: 0.12;
+    background-image:
+      linear-gradient(90deg, transparent 49%, rgb(255 255 255 / 0.08) 50%, transparent 51%),
+      radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.2) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 85% 75%, rgb(255 255 255 / 0.15) 0 1px, transparent 1.5px);
+    background-size:
+      7rem 7rem,
+      1.9rem 1.9rem,
+      2.6rem 2.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
