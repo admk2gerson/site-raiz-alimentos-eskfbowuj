@@ -1,5 +1,12 @@
 import pb from '@/lib/pocketbase/client'
 
+interface ProdutoRecord extends Produto {
+  collectionId: string
+  collectionName: string
+  created: string
+  updated: string
+}
+
 export interface Produto {
   id: string
   nome: string
@@ -10,13 +17,6 @@ export interface Produto {
   foto: string
   destaque: boolean
   ordem: number
-}
-
-interface ProdutoRecord extends Produto {
-  collectionId: string
-  collectionName: string
-  created: string
-  updated: string
 }
 
 export async function listarProdutos(): Promise<Produto[]> {

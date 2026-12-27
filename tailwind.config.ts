@@ -28,9 +28,14 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter var', 'SF Pro Display', 'system-ui', 'sans-serif'],
-        display: ['SF Pro Display', 'Inter var', 'system-ui', 'sans-serif'],
+        display: ['Anton', 'Archivo Black', 'Impact', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Space Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
+        ash: 'hsl(var(--ash))',
+        char: 'hsl(var(--char))',
+        coal: 'hsl(var(--coal))',
+        flame: 'hsl(var(--flame))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -97,6 +102,20 @@ export default {
       },
       transitionTimingFunction: {
         apple: 'cubic-bezier(0.42, 0, 0.58, 1)',
+      },
+      keyframes: {
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+        emberPulse: {
+          '0%, 100%': { opacity: '0.55' },
+          '50%': { opacity: '1' },
+        },
+      },
+      animation: {
+        marquee: 'marquee 28s linear infinite',
+        'ember-pulse': 'emberPulse 2.6s ease-in-out infinite',
       },
     },
   },

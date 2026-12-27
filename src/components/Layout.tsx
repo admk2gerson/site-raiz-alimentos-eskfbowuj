@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Instagram, Menu, ShoppingBag } from 'lucide-react'
+import { ArrowUpRight, Flame, Instagram, Menu, ShoppingBag } from 'lucide-react'
 
 import logoRaiz from '@/assets/raiz-logo.svg'
 import { Button } from '@/components/ui/button'
@@ -15,8 +15,9 @@ import {
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { SITE_LINKS } from '@/lib/site'
+import { useScrollPassado } from '@/hooks/use-scroll-passado'
 
-const navItems = [
+export const navItems = [
   { to: '/', label: 'Início', end: true },
   { to: '/produtos', label: 'Produtos', end: false },
   { to: '/sobre', label: 'Sobre', end: false },
@@ -27,6 +28,7 @@ export default function Layout() {
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
   const [menuAberto, setMenuAberto] = useState(false)
+  const rolou = useScrollPassado(60)
 
   useEffect(() => {
     setMenuAberto(false)
@@ -36,12 +38,10 @@ export default function Layout() {
     mainRef.current?.focus({ preventScroll: true })
   }, [pathname])
 
-  const navClass = ({ isActive }: { isActive: boolean }) =>
+  const linkClasse = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'relative flex min-h-11 items-center px-1 text-sm font-bold uppercase tracking-[0.12em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      isActive
-        ? 'text-foreground after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:bg-foreground'
-        : 'text-muted-foreground hover:text-foreground',
+      'relative flex min-h-11 items-center font-mono text-[0.7rem] font-medium uppercase tracking-[0.3em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+      isActive ? 'text-flame' : 'text-foreground/60 hover:text-foreground',
     )
 
   return (
@@ -53,52 +53,52 @@ export default function Layout() {
         Pular para o conteúdo
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-5 px-5 sm:px-8 lg:px-12">
+      <header
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 transition-all duration-500',
+          rolou ? 'border-b border-border bg-background/95 backdrop-blur-md' : 'bg-transparent',
+        )}
+      >
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Raiz Produtos Alimentícios — início"
           >
-            <span className="flex size-14 items-center justify-center bg-primary p-1.5">
-              <img src={logoRaiz} alt="" width={500} height={250} className="h-auto w-full" />
-            </span>
-            <span className="hidden sm:block">
-              <span className="block font-display text-xl font-bold leading-none tracking-wide">
-                RAIZ
-              </span>
-              <span className="mt-1 block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Produtos Alimentícios
-              </span>
+            <span className="bg-ash px-3 py-2">
+              <img
+                src={logoRaiz}
+                alt=""
+                width={500}
+                height={250}
+                className="h-10 w-auto sm:h-12"
+                fetchPriority="high"
+              />
             </span>
           </Link>
 
-          <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-10 md:flex">
             {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
+              <NavLink key={item.to} to={item.to} end={item.end} className={linkClasse}>
                 {item.label}
               </NavLink>
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              aria-label="Abrir Instagram da Raiz em nova aba"
+          <div className="hidden items-center gap-6 md:flex">
+            <a
+              href={SITE_LINKS.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram da Raiz @raizprodutosalimenticios (abre em nova aba)"
+              className="flex size-11 items-center justify-center border border-border text-foreground/70 transition-colors hover:border-flame hover:text-flame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <a href={SITE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
-                <Instagram className="size-5" aria-hidden="true" />
-              </a>
-            </Button>
-            <Button
-              asChild
-              className="min-h-11 rounded-none px-5 font-bold uppercase tracking-wide"
-            >
+              <Instagram className="size-4" aria-hidden="true" />
+            </a>
+            <Button asChild className="min-h-11 bg-flame px-6 text-background hover:bg-flame/90">
               <a href={SITE_LINKS.loja} target="_blank" rel="noopener noreferrer">
                 <ShoppingBag className="size-4" aria-hidden="true" />
-                Loja online
+                Loja
                 <ArrowUpRight className="size-4" aria-hidden="true" />
                 <span className="sr-only">(abre em nova aba)</span>
               </a>
@@ -108,46 +108,49 @@ export default function Layout() {
           <Sheet open={menuAberto} onOpenChange={setMenuAberto}>
             <SheetTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
-                className="rounded-none md:hidden"
+                className="text-foreground md:hidden"
                 aria-label="Abrir menu"
               >
-                <Menu className="size-5" aria-hidden="true" />
+                <Menu className="size-6" aria-hidden="true" />
               </Button>
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="flex w-full flex-col bg-background p-0 sm:max-w-sm"
+              className="flex w-full flex-col border-l border-border bg-background p-0 sm:max-w-sm"
             >
-              <SheetHeader className="border-b border-border px-6 py-6 text-left">
-                <SheetTitle className="font-display text-2xl">Menu Raiz</SheetTitle>
-                <SheetDescription>Conheça nossa história e nossos sabores.</SheetDescription>
+              <SheetHeader className="border-b border-border px-7 py-7 text-left">
+                <SheetTitle className="font-display text-3xl uppercase tracking-wide text-foreground">
+                  Menu
+                </SheetTitle>
+                <SheetDescription className="font-mono text-xs uppercase tracking-[0.25em] text-foreground/60">
+                  Raiz Produtos Alimentícios
+                </SheetDescription>
               </SheetHeader>
-              <nav aria-label="Menu móvel" className="flex flex-col px-6 py-5">
-                {navItems.map((item) => (
+              <nav aria-label="Menu móvel" className="flex flex-col px-7 py-6">
+                {navItems.map((item, i) => (
                   <SheetClose asChild key={item.to}>
                     <NavLink
                       to={item.to}
                       end={item.end}
                       className={({ isActive }) =>
                         cn(
-                          'flex min-h-14 items-center border-b border-border text-lg font-bold',
-                          isActive
-                            ? 'underline decoration-2 underline-offset-8'
-                            : 'text-muted-foreground',
+                          'flex min-h-16 items-center gap-5 border-b border-border/60 font-display text-4xl uppercase tracking-wide',
+                          isActive ? 'text-flame' : 'text-foreground/80',
                         )
                       }
                     >
+                      <span className="font-mono text-[0.65rem] text-foreground/40">0{i + 1}</span>
                       {item.label}
                     </NavLink>
                   </SheetClose>
                 ))}
               </nav>
-              <div className="mt-auto space-y-3 border-t border-border p-6">
+              <div className="mt-auto space-y-3 border-t border-border p-7">
                 <Button
                   asChild
-                  className="min-h-12 w-full rounded-none font-bold uppercase tracking-wide"
+                  className="min-h-12 w-full bg-flame font-bold uppercase tracking-widest text-background hover:bg-flame/90"
                 >
                   <a href={SITE_LINKS.loja} target="_blank" rel="noopener noreferrer">
                     <ShoppingBag className="size-5" aria-hidden="true" />
@@ -159,7 +162,7 @@ export default function Layout() {
                 <Button
                   asChild
                   variant="outline"
-                  className="min-h-12 w-full rounded-none font-bold"
+                  className="min-h-12 w-full border-border font-bold uppercase tracking-widest"
                 >
                   <a href={SITE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
                     <Instagram className="size-5" aria-hidden="true" />
@@ -182,12 +185,12 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="paper-grain bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.1fr_0.7fr_1fr] lg:px-12">
+      <footer className="border-t border-border bg-ash">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.2fr_0.6fr_0.6fr_1fr] lg:px-12">
           <div>
             <Link
               to="/"
-              className="inline-flex bg-white p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="inline-flex bg-foreground px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Raiz Produtos Alimentícios — início"
             >
               <img
@@ -195,24 +198,27 @@ export default function Layout() {
                 alt=""
                 width={500}
                 height={250}
-                className="h-auto w-40"
+                className="h-12 w-auto"
                 loading="lazy"
                 decoding="async"
               />
             </Link>
-            <p className="mt-5 max-w-sm leading-relaxed text-primary-foreground/70">
-              Torresmo, geleias e delícias da casa. Produção artesanal, com qualidade!
+            <p className="mt-6 max-w-xs text-sm leading-relaxed text-foreground/60">
+              O sabor autêntico da tradição — produção artesanal de torresmo, cachaça e delícias da
+              casa.
             </p>
           </div>
 
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-[0.18em]">Explore</h2>
-            <nav aria-label="Rodapé" className="mt-4 flex flex-col items-start gap-3">
+            <h2 className="font-mono text-[0.65rem] font-medium uppercase tracking-[0.3em] text-foreground/50">
+              Navegar
+            </h2>
+            <nav aria-label="Rodapé" className="mt-5 flex flex-col items-start gap-3">
               {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="min-h-7 text-primary-foreground/75 underline-offset-4 hover:text-primary-foreground hover:underline"
+                  className="min-h-6 text-sm text-foreground/80 underline-offset-4 hover:text-foreground hover:underline"
                 >
                   {item.label}
                 </Link>
@@ -221,28 +227,40 @@ export default function Layout() {
           </div>
 
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-[0.18em]">Onde encontrar</h2>
-            <p className="mt-4 leading-relaxed text-primary-foreground/75">
-              Bragança Paulista e Vargem/SP
-              <br />
-              Vendas online para todo o Brasil.
-            </p>
+            <h2 className="font-mono text-[0.65rem] font-medium uppercase tracking-[0.3em] text-foreground/50">
+              Seguir
+            </h2>
             <a
               href={SITE_LINKS.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-primary-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="mt-5 inline-flex min-h-6 items-center gap-2 text-sm text-foreground/80 underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Instagram className="size-5" aria-hidden="true" />
+              <Instagram className="size-4" aria-hidden="true" />
               @raizprodutosalimenticios
               <span className="sr-only">(abre em nova aba)</span>
             </a>
           </div>
+
+          <div>
+            <h2 className="font-mono text-[0.65rem] font-medium uppercase tracking-[0.3em] text-foreground/50">
+              Onde encontrar
+            </h2>
+            <p className="mt-5 text-sm leading-relaxed text-foreground/80">
+              Bragança Paulista e Vargem/SP
+              <br />
+              Vendas online para todo o Brasil.
+            </p>
+          </div>
         </div>
-        <div className="border-t border-primary-foreground/20">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-sm text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-            <p>© {new Date().getFullYear()} Raiz Produtos Alimentícios.</p>
-            <p>O sabor autêntico da tradição.</p>
+
+        <div className="border-t border-border/60">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-foreground/40 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+            <p>© {new Date().getFullYear()} Raiz Produtos Alimentícios</p>
+            <p className="flex items-center gap-2">
+              <Flame className="size-3.5 text-flame" aria-hidden="true" />
+              Feito no fogo, servido à mesa
+            </p>
           </div>
         </div>
       </footer>

@@ -3,27 +3,24 @@ export const SITE_LINKS = {
   instagram: 'https://www.instagram.com/raizprodutosalimenticios',
 } as const
 
+const img = (w: number, h: number, q: string) =>
+  `https://img.usecurling.com/p/${w}/${h}?q=${encodeURIComponent(q)}&color=black`
+
 export const SITE_IMAGES = {
-  hero: 'https://img.usecurling.com/p/1200/1400?q=rustic+food+table&color=black',
-  torresmo: 'https://img.usecurling.com/p/960/720?q=pork+cracklings&color=black',
-  cachaca: 'https://img.usecurling.com/p/960/720?q=cachaca+bottle&color=black',
-  'kit-presente': 'https://img.usecurling.com/p/960/720?q=gourmet+gift+box&color=black',
-  farinha: 'https://img.usecurling.com/p/960/720?q=cassava+flour&color=black',
-  geleia: 'https://img.usecurling.com/p/960/720?q=artisan+jam&color=black',
-  'molho-pimenta': 'https://img.usecurling.com/p/960/720?q=hot+sauce&color=black',
-  bancada: 'https://img.usecurling.com/p/1200/900?q=rustic+wood+kitchen&color=black',
-  ingredientes: 'https://img.usecurling.com/p/900/1100?q=artisan+food+ingredients&color=black',
+  hero: img(1200, 1400, 'cast iron pan fire flames'),
+  bancada: img(900, 1100, 'rustic kitchen wooden counter'),
+  ingredientes: img(900, 1100, 'farm table ingredients wooden'),
+  torresmo: img(1000, 750, 'pork cracklings rustic'),
+  cachaca: img(1000, 750, 'cachaca bottle distillery'),
+  'kit-presente': img(1000, 750, 'gift box artisan food'),
+  farinha: img(1000, 750, 'cassava flour bowl wooden'),
+  geleia: img(1000, 750, 'jam jar homemade'),
+  molho: img(1000, 750, 'hot sauce bottle chili'),
 } as const
 
-export type ProductImageKey = keyof Pick<
-  typeof SITE_IMAGES,
-  'torresmo' | 'cachaca' | 'kit-presente' | 'farinha' | 'geleia' | 'molho-pimenta'
->
+export type ProductImageKey = keyof typeof SITE_IMAGES
 
-export function getProductImage(key: string) {
-  if (key in SITE_IMAGES && !['hero', 'bancada', 'ingredientes'].includes(key)) {
-    return SITE_IMAGES[key as ProductImageKey]
-  }
-
-  return SITE_IMAGES.torresmo
+/** Foto do produto: a coleção usa um campo select (chave) mapeado para imagens locais. */
+export function getProductImage(produto: { foto: string }): string {
+  return SITE_IMAGES[produto.foto as ProductImageKey] ?? SITE_IMAGES.ingredientes
 }
