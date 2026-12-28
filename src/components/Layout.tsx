@@ -23,8 +23,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { CONTATOS, SITE_LINKS } from '@/lib/site'
-import { LogoPlaca } from '@/components/LogoPlaca'
+import { CONTATOS, LOGO_RAIZ, SITE_LINKS } from '@/lib/site'
 import { useScrollPassado } from '@/hooks/use-scroll-passado'
 
 export const navItems = [
@@ -77,8 +76,15 @@ export default function Layout() {
             className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Raiz Produtos Alimentícios — início"
           >
-            {/* Logo em placa preta: cartão pequeno para não pesar no cabeçalho */}
-            <LogoPlaca alt="Raiz Produtos Alimentícios" className="w-14 sm:w-16" />
+            <img
+              src={LOGO_RAIZ}
+              alt="Raiz Produtos Alimentícios"
+              width={1206}
+              height={1309}
+              className="block h-auto w-14 select-none mix-blend-multiply sm:w-16"
+              loading="eager"
+              decoding="async"
+            />
           </Link>
 
           <nav aria-label="Principal" className="hidden items-center gap-9 md:flex">
@@ -200,7 +206,15 @@ export default function Layout() {
               className="inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Raiz Produtos Alimentícios — início"
             >
-              <LogoPlaca alt="Raiz Produtos Alimentícios" className="w-20" />
+              <img
+                src={LOGO_RAIZ}
+                alt="Raiz Produtos Alimentícios"
+                width={1206}
+                height={1309}
+                className="block h-auto w-20 select-none mix-blend-multiply"
+                loading="lazy"
+                decoding="async"
+              />
             </Link>
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-foreground/70">
               O sabor autêntico da tradição — produção artesanal de torresmo, cachaça e delícias da

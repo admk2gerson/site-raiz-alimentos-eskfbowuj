@@ -12,8 +12,8 @@ import {
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { CONTATOS, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
-import { LogoPlaca } from '@/components/LogoPlaca'
+import { CONTATOS, LOGO_RAIZ, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
+
 import { useReveal } from '@/hooks/use-reveal'
 
 const VALORES = [
@@ -63,7 +63,15 @@ export default function Sobre() {
             </p>
           </div>
           <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-linho px-6 py-8 shadow-elevation">
-            <LogoPlaca className="w-56 sm:w-72" />
+            <img
+              src={LOGO_RAIZ}
+              alt="Logo da Raiz: tacho sobre chamas com a palavra RAIZ"
+              width={1206}
+              height={1309}
+              className="block h-auto w-56 select-none mix-blend-multiply sm:w-72"
+              loading="eager"
+              decoding="async"
+            />
           </div>
         </div>
       </section>

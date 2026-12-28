@@ -4,8 +4,8 @@ import { ArrowUpRight, Instagram, Leaf, MapPin, ShoppingBag, Sprout, Star } from
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { SITE_IMAGES, SITE_LINKS, getProductImage } from '@/lib/site'
-import { LogoPlaca } from '@/components/LogoPlaca'
+import { LOGO_RAIZ, SITE_IMAGES, SITE_LINKS, getProductImage } from '@/lib/site'
+
 import { useReveal } from '@/hooks/use-reveal'
 
 const PILARES = [
@@ -135,9 +135,16 @@ export default function Index() {
           </div>
 
           <div className="relative">
-            {/* Logo em placa preta sobre a placa de linho */}
             <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-linho px-6 py-8 shadow-elevation sm:px-8">
-              <LogoPlaca className="w-64 sm:w-80" />
+              <img
+                src={LOGO_RAIZ}
+                alt="Logo da Raiz: tacho sobre chamas com a palavra RAIZ"
+                width={1206}
+                height={1309}
+                className="block h-auto w-64 select-none mix-blend-multiply sm:w-80"
+                loading="eager"
+                decoding="async"
+              />
               <p className="mt-4 text-center font-carimbo text-[0.65rem] text-foreground/60">
                 Produtos Alimentícios
               </p>
