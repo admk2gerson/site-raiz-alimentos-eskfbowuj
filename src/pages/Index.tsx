@@ -4,9 +4,11 @@ import { ArrowUpRight, Instagram, Leaf, MapPin, ShoppingBag, Sprout, Star } from
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { LOGO_RAIZ, SITE_IMAGES, SITE_LINKS, getProductImage } from '@/lib/site'
 
 import { useReveal } from '@/hooks/use-reveal'
+import { usePreferidos, type ProdutoPreferido } from '@/hooks/use-preferidos'
 
 const PILARES = [
   {
@@ -57,15 +59,6 @@ const PREFERIDOS_DA_CASA: ProdutoPreferido[] = [
 ]
 
 const brl = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-
-interface ProdutoPreferido {
-  nome: string
-  descricao: string
-  preco: number
-  categoria: string
-  foto: string
-  slug: string
-}
 
 export default function Index() {
   const rootRef = useReveal<HTMLDivElement>()
@@ -200,7 +193,7 @@ export default function Index() {
         </div>
       </section>
 
-      {/* ── Preferidos da casa (dado fixo no código, sem depender do banco) ── */}
+      {/* ── Preferidos da casa (lidos do banco; fallback fixo se o banco não responder) ── */}
       <section aria-labelledby="titulo-destaques" className="bg-kraft py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-6 reveal">
@@ -338,11 +331,26 @@ export default function Index() {
   )
 }
 
-/** Grade dos preferidos: dado 100% fixo no código, nenhuma chamada ao banco. */
+/** Grade dos preferidos: produtos marcados como preferidos no banco. */
 function ListaDestaques() {
+  const preferidos = usePreferidos(PREFERIDOS_DA_CASA)
+
+  if (preferidos === null) {
+    return (
+      <div className="mt-12 grid gap-8 md:grid-cols-3" aria-busy="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="borda-viva rounded-2xl bg-card p-4">
+            <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+            <Skeleton className="mt-5 h-5 w-2/3" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <ul className="mt-12 grid gap-8 md:grid-cols-3">
-      {PREFERIDOS_DA_CASA.map((produto) => (
+      {preferidos.map((produto) => (
         <li key={produto.slug} className="reveal">
           <article className="fita-kraft borda-viva group flex h-full flex-col rounded-2xl bg-card pt-4">
             <img

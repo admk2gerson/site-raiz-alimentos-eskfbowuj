@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AVISO_18, SITE_LINKS, getProductImage } from '@/lib/site'
 import { listarProdutos, type Produto } from '@/services/produtos'
+import { listarCategorias, type Categoria } from '@/services/categorias'
 import { useReveal } from '@/hooks/use-reveal'
 
 const brl = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -16,6 +17,7 @@ export default function Produtos() {
   const rootRef = useReveal<HTMLDivElement>()
   const [produtos, setProdutos] = useState<Produto[] | null>(null)
   const [erro, setErro] = useState(false)
+  const [categoriasBanco, setCategoriasBanco] = useState<Categoria[]>([])
 
   useEffect(() => {
     document.title = 'Produtos | Raiz Produtos Alimentícios'
@@ -35,15 +37,32 @@ export default function Produtos() {
     }
   }, [])
 
-  const categorias = useMemo(
-    () => ['Todos', ...new Set((produtos ?? []).map((p) => p.categoria))],
-    [produtos],
-  )
+  useEffect(() => {
+    let ativo = true
+    listarCategorias()
+      .then((lista) => {
+        if (ativo) setCategoriasBanco(lista)
+      })
+      .catch(() => {
+        if (ativo) setCategoriasBanco([])
+      })
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  // Filtros: categorias do banco (na ordem cadastrada) que têm produtos; textos antigos ao final.
+  const filtros = useMemo(() => {
+    const presentes = new Set((produtos ?? []).map((p) => p.categoriaNome))
+    const doBanco = categoriasBanco.map((c) => c.nome).filter((nome) => presentes.has(nome))
+    const extras = [...presentes].filter((nome) => !doBanco.includes(nome))
+    return ['Todos', ...doBanco, ...extras]
+  }, [produtos, categoriasBanco])
   const [categoria, setCategoria] = useState('Todos')
 
   const visiveis = useMemo(() => {
     if (!produtos) return []
-    return categoria === 'Todos' ? produtos : produtos.filter((p) => p.categoria === categoria)
+    return categoria === 'Todos' ? produtos : produtos.filter((p) => p.categoriaNome === categoria)
   }, [produtos, categoria])
 
   return (
@@ -77,7 +96,7 @@ export default function Produtos() {
           role="group"
           aria-label="Filtrar por categoria"
         >
-          {categorias.map((cat) => (
+          {filtros.map((cat) => (
             <button
               key={cat}
               type="button"
@@ -131,7 +150,7 @@ export default function Produtos() {
                       variant="outline"
                       className="font-carimbo text-[0.6rem] text-foreground/60"
                     >
-                      {produto.categoria}
+                      {produto.categoriaNome}
                     </Badge>
                     {ehAlcoolico(produto) && (
                       <span className="font-carimbo text-[0.6rem] text-terracota" title={AVISO_18}>

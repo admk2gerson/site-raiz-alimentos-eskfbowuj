@@ -53,7 +53,7 @@ export const formSchemaProduto = z.object({
     .min(1, 'Informe o preço em reais')
     .refine((v) => /^\d+(?:[.,]\d{1,2})?$/.test(v.trim()), 'Use apenas números, ex.: 24,90')
     .refine((v) => precoParaNumero(v) > 0, 'O preço deve ser maior que zero'),
-  categoria: z.enum(CATEGORIAS_PRODUTO, { message: 'Escolha uma categoria' }),
+  categoria: z.string().min(1, 'Escolha uma categoria'),
   foto: z.enum(FOTOS_PRODUTO, { message: 'Escolha uma foto' }),
 })
 

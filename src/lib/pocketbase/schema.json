@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T14:57:02.930Z",
+  "generatedAt": "2026-12-28T15:05:50.266Z",
   "collections": [
     {
       "name": "users",
@@ -50,8 +50,8 @@
       "apiRules": {
         "list": "",
         "view": "",
-        "create": null,
-        "update": null,
+        "create": "",
+        "update": "",
         "delete": null
       },
       "fields": [
@@ -145,9 +145,9 @@
       "apiRules": {
         "list": "",
         "view": "",
-        "create": null,
-        "update": null,
-        "delete": null
+        "create": "",
+        "update": "",
+        "delete": ""
       },
       "fields": [
         {

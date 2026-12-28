@@ -1,18 +1,14 @@
 import pb from '@/lib/pocketbase/client'
 import { slugify } from '@/lib/produto-form'
-import type { Produto } from './produtos'
-
-interface ProdutoRecord extends Produto {
-  collectionId: string
-  collectionName: string
-  created: string
-  updated: string
-}
+import { paraProduto, type Produto, type ProdutoRecord } from './produtos'
 
 export interface NovoProduto {
   nome: string
   descricao: string
   preco: number
+  /** Id de uma categoria do banco (vínculo real). Vazio quando usa o texto antigo. */
+  categoriaId: string
+  /** Texto antigo da categoria, usado só sem vínculo. */
   categoria: string
   foto: string
 }
@@ -45,20 +41,11 @@ export async function cadastrarProduto(dados: NovoProduto): Promise<Produto> {
     descricao: dados.descricao,
     preco: dados.preco,
     categoria: dados.categoria,
+    categoria_rel: dados.categoriaId,
     foto: dados.foto,
     destaque: false,
     ordem,
   })
 
-  return {
-    id: rec.id,
-    nome: rec.nome,
-    slug: rec.slug,
-    descricao: rec.descricao,
-    preco: rec.preco,
-    categoria: rec.categoria,
-    foto: rec.foto,
-    destaque: rec.destaque,
-    ordem: rec.ordem,
-  }
+  return paraProduto(rec)
 }

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Loader2, PackagePlus } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -34,16 +34,34 @@ import {
 } from '@/lib/produto-form'
 import { cadastrarProduto } from '@/services/cadastrar-produto'
 import { useReveal } from '@/hooks/use-reveal'
+import { GerenciarCategorias } from '@/components/cadastro/GerenciarCategorias'
+import { VincularCategorias } from '@/components/cadastro/VincularCategorias'
+import { listarCategorias, type Categoria } from '@/services/categorias'
 
 export default function Cadastrar() {
   const rootRef = useReveal<HTMLDivElement>()
   const [cadastrado, setCadastrado] = useState<string | null>(null)
   const [erroServidor, setErroServidor] = useState<string | null>(null)
+  const [categorias, setCategorias] = useState<Categoria[]>([])
+
+  /** Recarrega as categorias do banco (na carga e após criar, editar ou excluir). */
+  const carregarCategorias = useCallback(() => {
+    listarCategorias()
+      .then(setCategorias)
+      .catch(() => setCategorias([]))
+  }, [])
+
+  useEffect(() => {
+    carregarCategorias()
+  }, [carregarCategorias])
+
+  /** O select guarda o id de uma categoria do banco; sem banco, o nome da lista antiga. */
+  const categoriaDoBanco = (valor: string) => categorias.some((c) => c.id === valor)
 
   const form = useForm<FormProduto>({
     resolver: zodResolver(formSchemaProduto),
     mode: 'onTouched',
-    defaultValues: { nome: '', descricao: '', preco: '', categoria: undefined, foto: undefined },
+    defaultValues: { nome: '', descricao: '', preco: '', categoria: '', foto: undefined },
   })
 
   useEffect(() => {
@@ -59,7 +77,8 @@ export default function Cadastrar() {
         nome: values.nome,
         descricao: values.descricao,
         preco: precoParaNumero(values.preco),
-        categoria: values.categoria,
+        categoriaId: categoriaDoBanco(values.categoria) ? values.categoria : '',
+        categoria: categoriaDoBanco(values.categoria) ? '' : values.categoria,
         foto: values.foto,
       })
       setCadastrado(produto.nome)
@@ -215,11 +234,17 @@ export default function Cadastrar() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {CATEGORIAS_PRODUTO.map((cat) => (
-                          <SelectItem key={cat} value={cat}>
-                            {cat}
-                          </SelectItem>
-                        ))}
+                        {categorias.length > 0
+                          ? categorias.map((cat) => (
+                              <SelectItem key={cat.id} value={cat.id}>
+                                {cat.nome}
+                              </SelectItem>
+                            ))
+                          : CATEGORIAS_PRODUTO.map((cat) => (
+                              <SelectItem key={cat} value={cat}>
+                                {cat}
+                              </SelectItem>
+                            ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -299,6 +324,36 @@ export default function Cadastrar() {
             </Button>
           </form>
         </Form>
+      </section>
+
+      {/* Categorias e vínculo dos produtos com elas */}
+      <section className="mx-auto max-w-5xl space-y-16 px-5 pb-20 sm:px-8 lg:px-12">
+        <div>
+          <h2
+            id="titulo-categorias"
+            className="font-display text-3xl font-semibold text-foreground"
+          >
+            Categorias
+          </h2>
+          <p className="mt-3 max-w-xl text-muted-foreground">
+            Crie, edite ou exclua as categorias do catálogo. Elas aparecem na página de produtos.
+          </p>
+          <div className="mt-8">
+            <GerenciarCategorias categorias={categorias} onMudou={carregarCategorias} />
+          </div>
+        </div>
+
+        <div>
+          <h2 id="titulo-vincular" className="font-display text-3xl font-semibold text-foreground">
+            Categoria dos produtos
+          </h2>
+          <p className="mt-3 max-w-xl text-muted-foreground">
+            Escolha a categoria de cada produto cadastrado.
+          </p>
+          <div className="mt-8">
+            <VincularCategorias categorias={categorias} />
+          </div>
+        </div>
       </section>
     </div>
   )
