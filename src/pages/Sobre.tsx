@@ -12,7 +12,8 @@ import {
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { CONTATOS, LOGO_RAIZ, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
+import { CONTATOS, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
+import { LogoPlaca } from '@/components/LogoPlaca'
 import { useReveal } from '@/hooks/use-reveal'
 
 const VALORES = [
@@ -44,7 +45,7 @@ export default function Sobre() {
 
   return (
     <div ref={rootRef}>
-      {/* Cabeçalho com o logo original em placa branca */}
+      {/* Cabeçalho com o logo em placa preta */}
       <section className="relative overflow-hidden bg-linho pb-16 pt-36 md:pb-20 md:pt-44">
         <div className="textura-linho absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-12">
@@ -61,16 +62,8 @@ export default function Sobre() {
               fazer bem, fazer com alma.
             </p>
           </div>
-          <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-white px-10 py-12 shadow-elevation">
-            <img
-              src={LOGO_RAIZ}
-              alt="Logo da Raiz: tacho sobre chamas com a palavra RAIZ"
-              width={500}
-              height={250}
-              className="h-auto w-56 mix-blend-multiply sm:w-72"
-              loading="lazy"
-              decoding="async"
-            />
+          <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-linho px-6 py-8 shadow-elevation">
+            <LogoPlaca className="w-56 sm:w-72" />
           </div>
         </div>
       </section>

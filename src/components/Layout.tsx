@@ -23,7 +23,8 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { CONTATOS, LOGO_RAIZ, SITE_LINKS } from '@/lib/site'
+import { CONTATOS, SITE_LINKS } from '@/lib/site'
+import { LogoPlaca } from '@/components/LogoPlaca'
 import { useScrollPassado } from '@/hooks/use-scroll-passado'
 
 export const navItems = [
@@ -76,15 +77,8 @@ export default function Layout() {
             className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Raiz Produtos Alimentícios — início"
           >
-            {/* Logo original do cliente: fundo branco, funde com a superfície clara */}
-            <img
-              src={LOGO_RAIZ}
-              alt="Raiz Produtos Alimentícios"
-              width={500}
-              height={250}
-              className="h-14 w-auto mix-blend-multiply sm:h-16"
-              fetchPriority="high"
-            />
+            {/* Logo em placa preta: cartão pequeno para não pesar no cabeçalho */}
+            <LogoPlaca alt="Raiz Produtos Alimentícios" className="w-14 sm:w-16" />
           </Link>
 
           <nav aria-label="Principal" className="hidden items-center gap-9 md:flex">
@@ -206,15 +200,7 @@ export default function Layout() {
               className="inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Raiz Produtos Alimentícios — início"
             >
-              <img
-                src={LOGO_RAIZ}
-                alt="Raiz Produtos Alimentícios"
-                width={500}
-                height={250}
-                className="h-16 w-auto mix-blend-multiply"
-                loading="lazy"
-                decoding="async"
-              />
+              <LogoPlaca alt="Raiz Produtos Alimentícios" className="w-20" />
             </Link>
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-foreground/70">
               O sabor autêntico da tradição — produção artesanal de torresmo, cachaça e delícias da
