@@ -155,8 +155,8 @@ export default function Sobre() {
                 está longe compra pela loja online e recebe em casa, em qualquer estado do país.
               </p>
               <p className="mt-6 flex items-center gap-2 font-carimbo text-[0.65rem] text-foreground/70">
-                <MapPin className="size-4 text-terracota" aria-hidden="true" />
-                Vargem/SP · entregas em todo o Brasil
+                <ShoppingBag className="size-4 text-terracota" aria-hidden="true" />
+                Vendas online para todo o Brasil.
               </p>
               <address className="mt-8 grid gap-4 text-sm not-italic text-foreground/80 sm:grid-cols-2">
                 <p className="flex items-center gap-2">

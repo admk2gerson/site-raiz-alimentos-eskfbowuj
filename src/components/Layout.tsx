@@ -249,19 +249,11 @@ export default function Layout() {
               @raizprodutosalimenticios
               <span className="sr-only">(abre em nova aba)</span>
             </a>
-            <Link
-              to="/cadastrar"
-              className="mt-5 block text-[0.7rem] text-foreground/40 underline-offset-4 hover:text-foreground/70 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Cadastrar produto
-            </Link>
           </div>
 
           <div>
             <h2 className="font-carimbo text-[0.65rem] text-foreground/60">Onde encontrar</h2>
             <p className="mt-5 text-sm leading-relaxed text-foreground/80">
-              Vargem/SP
-              <br />
               Vendas online para todo o Brasil.
             </p>
             <address className="mt-5 space-y-2 text-sm not-italic leading-relaxed text-foreground/80">
@@ -304,12 +296,21 @@ export default function Layout() {
         </div>
 
         <div className="border-t border-foreground/15">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 font-carimbo text-[0.65rem] text-foreground/60 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-            <p>© {new Date().getFullYear()} Raiz Produtos Alimentícios</p>
-            <p className="flex items-center gap-2">
-              <Leaf className="size-3.5 text-oliva" aria-hidden="true" />
-              Feito à mão, com raiz
-            </p>
+          <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-12">
+            <div className="flex flex-col gap-3 font-carimbo text-[0.65rem] text-foreground/60 sm:flex-row sm:items-center sm:justify-between">
+              <p>© {new Date().getFullYear()} Raiz Produtos Alimentícios</p>
+              <p className="flex items-center gap-2">
+                <Leaf className="size-3.5 text-oliva" aria-hidden="true" />
+                Feito à mão, com raiz
+              </p>
+            </div>
+            {/* Acesso discreto ao cadastro interno (fora da coluna Seguir) */}
+            <Link
+              to="/cadastrar"
+              className="mt-3 inline-block text-[0.6rem] text-foreground/35 underline-offset-2 hover:text-foreground/60 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Cadastro de produtos
+            </Link>
           </div>
         </div>
       </footer>
