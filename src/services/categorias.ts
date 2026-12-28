@@ -1,10 +1,11 @@
 /**
- * Categorias — API PHP (cPanel/MySQL) com fallback para PocketBase.
+ * Categorias — fonte de dados em duas fases (veja src/services/api-client.ts):
+ * - VITE_API_MODE=pocketbase (default): lê/gravar no PocketBase da Skip;
+ * - VITE_API_MODE=cpanel: lê/gravar na API PHP (/api/categorias.php) no cPanel.
  */
 
 import pb from '@/lib/pocketbase/client'
 import {
-  ApiErroPhp,
   chamarPhp,
   comFallback,
   categoriaPhpParaCategoria,
@@ -21,7 +22,7 @@ export interface Categoria {
 
 /** Lista todas as categorias, na ordem cadastrada. */
 export async function listarCategorias(): Promise<Categoria[]> {
-  const { dados } = await comFallback<Categoria[]>(
+  const dados = await comFallback<Categoria[]>(
     async () => {
       const lista = await chamarPhp<CategoriaPhp[]>('categorias.php')
       return lista.map(categoriaPhpParaCategoria)
@@ -44,8 +45,11 @@ export async function listarCategorias(): Promise<Categoria[]> {
 }
 
 /** Cria uma categoria. Escrita: exige sessão (API PHP) ou regras do PocketBase. */
-export async function criarCategoria(dados: { nome: string; ordem?: number }): Promise<Categoria> {
-  const { dados: criada } = await comFallback<Categoria>(
+export async function criarCategoria(dados: {
+  nome: string
+  ordem?: number | null
+}): Promise<Categoria> {
+  const criada = await comFallback<Categoria>(
     async () => {
       const r = await chamarPhp<CategoriaPhp>('categorias.php', {
         method: 'POST',
@@ -69,9 +73,9 @@ export async function criarCategoria(dados: { nome: string; ordem?: number }): P
 /** Renomeia (e reordena) uma categoria. */
 export async function atualizarCategoria(
   id: string,
-  dados: { nome: string; ordem?: number },
+  dados: { nome: string; ordem?: number | null },
 ): Promise<Categoria> {
-  const { dados: salva } = await comFallback<Categoria>(
+  const salva = await comFallback<Categoria>(
     async () => {
       const r = await chamarPhp<CategoriaPhp>(`categorias.php?id=${encodeURIComponent(id)}`, {
         method: 'PUT',
@@ -84,7 +88,7 @@ export async function atualizarCategoria(
         .collection('categorias')
         .update<{ id: string; nome: string; slug: string; ordem: number }>(id, {
           nome: dados.nome,
-          ...(dados.ordem !== undefined ? { ordem: dados.ordem } : {}),
+          ...(dados.ordem !== undefined && dados.ordem !== null ? { ordem: dados.ordem } : {}),
         })
       return { id: r.id, nome: r.nome, slug: r.slug, ordem: r.ordem }
     },

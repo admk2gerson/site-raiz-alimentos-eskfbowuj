@@ -83,13 +83,15 @@ export function VincularCategorias({ categorias }: Props) {
               </Label>
               <select
                 id={`categoria-${produto.id}`}
-                value={produto.categoriaId}
+                value={produto.categoriaRel}
                 disabled={salvando === produto.id}
                 onChange={(e) => onMudarCategoria(produto, e.target.value)}
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
               >
                 <option value="">
-                  {produto.categoriaId ? 'Sem categoria' : `Sem vínculo (${produto.categoriaNome})`}
+                  {produto.categoriaRel
+                    ? 'Sem categoria'
+                    : `Sem vínculo (${produto.categoriaNome})`}
                 </option>
                 {categorias.map((c) => (
                   <option key={c.id} value={c.id}>

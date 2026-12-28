@@ -1,9 +1,11 @@
 /**
- * Autenticação — API PHP (cPanel/MySQL) com fallback para PocketBase.
+ * Autenticação — fonte de dados em duas fases (veja src/services/api-client.ts):
+ * - VITE_API_MODE=pocketbase (default): sessão via PocketBase auth (como na v0.0.25);
+ * - VITE_API_MODE=cpanel: sessão PHP (cookie), contra a API /api/auth.php.
  */
 
 import pb from '@/lib/pocketbase/client'
-import { ApiErroPhp, chamarPhp, comFallback, type RespostaApi } from '@/services/api-client'
+import { chamarPhp, comFallback, ApiErroPhp } from '@/services/api-client'
 
 export interface Admin {
   id: string
@@ -11,7 +13,6 @@ export interface Admin {
 }
 
 interface RespostaAuthPhp {
-  acao: string
   ok: boolean
   admin?: Admin | null
   erro?: string
@@ -19,20 +20,29 @@ interface RespostaAuthPhp {
 
 /** Consulta a sessão atual (null quando ninguém está logado). */
 export async function quemSou(): Promise<Admin | null> {
+  // Modo pocketbase: a sessão vive no authStore (useSessao observa lá).
+  if (
+    !comFallback<boolean>(
+      () => true,
+      () => false,
+    )
+  )
+    return null
+
   try {
     const r = await chamarPhp<RespostaAuthPhp>('auth.php', {
       method: 'POST',
       body: JSON.stringify({ acao: 'quem-sou' }),
     })
-    return r.admin ?? null
+    return r.ok && r.admin ? r.admin : null
   } catch {
     return null
   }
 }
 
-/** Entra com e-mail e senha (API PHP com sessão; fallback PocketBase auth). */
+/** Entra com e-mail e senha. No modo cpanel cria sessão PHP; na Skip, PB auth. */
 export async function entrar(email: string, senha: string): Promise<Admin> {
-  const { dados } = await comFallback<Admin>(
+  const dados = await comFallback<Admin>(
     async () => {
       const r = await chamarPhp<RespostaAuthPhp>('auth.php', {
         method: 'POST',
@@ -51,15 +61,21 @@ export async function entrar(email: string, senha: string): Promise<Admin> {
   return dados
 }
 
-/** Encerra a sessão (nos dois backends, quando aplicável). */
+/** Encerra a sessão no backend ativo (e limpa as duas, por segurança). */
 export async function sair(): Promise<void> {
   try {
-    await chamarPhp<RespostaAuthPhp>('auth.php', {
-      method: 'POST',
-      body: JSON.stringify({ acao: 'sair' }),
-    })
+    await comFallback<null>(
+      async () => {
+        await chamarPhp<RespostaAuthPhp>('auth.php', {
+          method: 'POST',
+          body: JSON.stringify({ acao: 'sair' }),
+        })
+        return null
+      },
+      async () => null,
+    )
   } catch {
-    // segue: limpa também o PocketBase abaixo
+    // segue para limpar o estado local
   }
   try {
     pb.authStore.clear()
@@ -82,7 +98,7 @@ export async function trocarSenha(senhaAtual: string, nova: string): Promise<voi
       return null
     },
     async () => {
-      await pb.collection('users').update(pb.authStore.model?.id ?? '', {
+      await pb.collection('users').update(pb.authStore.record?.id ?? '', {
         password: nova,
         oldPassword: senhaAtual,
       })
@@ -90,5 +106,3 @@ export async function trocarSenha(senhaAtual: string, nova: string): Promise<voi
     },
   )
 }
-
-export type { RespostaApi }

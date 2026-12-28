@@ -1,45 +1,57 @@
 /**
- * Cliente HTTP da API PHP (cPanel) com fallback para o PocketBase da Skip.
+ * Cliente da fonte de dados do site, em DUAS FASES controladas por uma única
+ * variável de ambiente no build:
  *
- * O site tenta sempre PRIMEIRO a API PHP (URL configurável em
- * API_BASE, em src/lib/site.ts). Se a API PHP não responder (404/HTML,
- * servidor sem PHP, preview na Skip), repete a chamada no PocketBase.
- * Assim o preview continua funcionando enquanto o cPanel não está migrado.
+ *   VITE_API_MODE=pocketbase  (default) — tudo lido/gravado no PocketBase da
+ *   Skip. É o modo atual: o preview e o site funcionam sem nada no cPanel.
+ *
+ *   VITE_API_MODE=cpanel — leitura e escrita vão para a API PHP na MESMA
+ *   ORIGEM (/api/*.php), instalada pelo instalar.php na hospedagem cPanel.
+ *
+ * No modo "pocketbase" a API PHP nem é tentada. No modo "cpanel" a API PHP é a
+ * única fonte: se ela estiver fora do ar, o erro é mostrado (não há retorno
+ * silencioso ao PocketBase, que estaria desatualizado).
  */
 
 import pb from '@/lib/pocketbase/client'
-import { API_BASE } from '@/lib/site'
 import type { Produto, ProdutoRecord } from '@/services/produtos'
 import type { Categoria } from '@/services/categorias'
 
-export type Origem = 'php' | 'pocketbase'
+/** Modo da fonte de dados, fixado no build. Default: pocketbase. */
+export type ModoApi = 'pocketbase' | 'cpanel'
 
-/** Resultado de uma chamada: dados + de onde vieram (para diagnóstico). */
-export interface RespostaApi<T> {
-  dados: T
-  origem: Origem
+const MODO: ModoApi =
+  (import.meta.env.VITE_API_MODE as ModoApi | undefined) === 'cpanel' ? 'cpanel' : 'pocketbase'
+
+/** true quando o site roda apontando para a API PHP do cPanel. */
+export const modoCpanel: boolean = MODO === 'cpanel'
+
+/** true quando a API PHP pode ser chamada (modo cpanel). */
+export function apiPhpAtiva(): boolean {
+  return modoCpanel
+}
+
+/** Descrição do modo, para diagnóstico em tela (se um dia fizer falta). */
+export function modoAtual(): ModoApi {
+  return MODO
 }
 
 const TIMEOUT_MS = 8000
 
-/** true quando a API PHP está configurada e pode ser tentada. */
-export function apiPhpAtiva(): boolean {
-  return API_BASE.trim() !== ''
-}
-
 /**
- * Chama um endpoint da API PHP. Lança erro quando a resposta não é JSON
- * válido (ex.: o servidor respondeu HTML de 404 do cPanel) ou quando o
- * status não é 2xx. Nesses casos o chamador decide cair no PocketBase.
+ * Chama um endpoint da API PHP (mesma origem, ex. "produtos.php"). Lança erro
+ * quando a resposta não é JSON válido (ex.: o servidor respondeu HTML de 404)
+ * ou quando o status não é 2xx.
  */
 export async function chamarPhp<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
-  const resposta = await fetch(`${API_BASE}${caminho}`, {
+  const resposta = await fetch(`/api/${caminho}`, {
     credentials: 'include',
     ...opcoes,
     headers: {
       'Content-Type': 'application/json',
       ...(opcoes.headers ?? {}),
     },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   })
 
   const texto = await resposta.text()
@@ -61,7 +73,7 @@ export async function chamarPhp<T>(caminho: string, opcoes: RequestInit = {}): P
   return corpo as T
 }
 
-/** Erro com status HTTP, para o fallback decidir (401 etc.). */
+/** Erro com status HTTP, para o chamador tratar (401 etc.). */
 export class ApiErroPhp extends Error {
   status: number
 
@@ -73,34 +85,19 @@ export class ApiErroPhp extends Error {
 }
 
 /**
- * Executa a ação na API PHP e, se ela não estiver disponível
- * (rede/HTML/404/405/503), repete no PocketBase. Erros de NEGÓCIO da API PHP
- * (400/422 de validação, 401 de login errado) NÃO caem no fallback — são
- * propagados, porque a resposta é definitiva.
+ *Executa a ação na fonte configurada:
+ * - modo pocketbase: só a ação do PocketBase (a do PHP nem é chamada);
+ * - modo cpanel: só a ação da API PHP.
+ * Mantida com essa assinatura para os services não precisarem de `if` próprio.
  */
 export async function comFallback<T>(
   acaoPhp: () => Promise<T>,
   acaoPocketBase: () => Promise<T>,
-): Promise<RespostaApi<T>> {
-  if (apiPhpAtiva()) {
-    try {
-      return { dados: await acaoPhp(), origem: 'php' }
-    } catch (erro) {
-      const definitiva =
-        erro instanceof ApiErroPhp && [400, 401, 403, 404, 422].includes(erro.status)
-      if (definitiva) {
-        throw erro
-      }
-      // API PHP fora do ar (ou ainda não instalada): tenta o PocketBase.
-      try {
-        return { dados: await acaoPocketBase(), origem: 'pocketbase' }
-      } catch {
-        // Nenhum dos dois: reporta o erro da API PHP, que é o caminho oficial.
-        throw erro
-      }
-    }
+): Promise<T> {
+  if (modoCpanel) {
+    return acaoPhp()
   }
-  return { dados: await acaoPocketBase(), origem: 'pocketbase' }
+  return acaoPocketBase()
 }
 
 /* ------------------------------------------------------------------ */
@@ -124,7 +121,7 @@ export function produtoPhpParaProduto(p: ProdutoPhp): Produto {
     nome: p.nome,
     slug: p.slug,
     descricao: p.descricao,
-    preco: p.preco,
+    preco: Number(p.preco),
     categoria: p.categoria ?? '',
     categoriaRel: p.categoriaId ? p.categoriaId : '',
     categoriaNome: p.categoriaNome || (p.categoria ?? '') || 'Sem categoria',
@@ -167,6 +164,27 @@ export function categoriaPhpParaCategoria(c: CategoriaPhp): Categoria {
   }
 }
 
+/** Converte um registro do PocketBase no Produto do site (atalho p/ services). */
+export function registroParaProduto(
+  rec: ProdutoRecord,
+  nomesPorId: Record<string, string> = {},
+): Produto {
+  const relId = typeof rec.categoria_rel === 'string' ? rec.categoria_rel : ''
+  return {
+    id: rec.id,
+    nome: rec.nome,
+    slug: rec.slug,
+    descricao: rec.descricao,
+    preco: Number(rec.preco),
+    categoria: rec.categoria ?? '',
+    categoriaRel: relId,
+    categoriaNome: nomesPorId[relId] ?? ((rec.categoria ?? '') || 'Sem categoria'),
+    foto: rec.foto,
+    destaque: rec.destaque ?? false,
+    ordem: rec.ordem ?? 0,
+  }
+}
+
 /* ------------------------------ Tipos ------------------------------ */
 
 export interface ProdutoPhp {
@@ -200,6 +218,3 @@ export interface CategoriaPhp {
   slug: string
   ordem: number
 }
-
-/** Reexporta para os services não importarem tipos de dois lugares. */
-export type { Produto, ProdutoRecord, Categoria }
