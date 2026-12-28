@@ -18,7 +18,8 @@ export const CONTATOS = {
 import fotoTorresmo from '@/assets/torremopote-08ba4.jpeg'
 import fotoCachaca from '@/assets/cachaca-f801a.jpeg'
 import fotoKitPresente from '@/assets/kit-52bd7.jpeg'
-import fotoCozinha from '@/assets/tacho-bf65e.jpeg'
+import fotoCozinha from '@/assets/fogaodelenhacomtacho-19daa.png'
+import fotoTachoVazio from '@/assets/tacho-026fa.png'
 
 /** Logo original enviado pelo cliente (tacho com chamas, fundo branco — lê bem sobre superfícies claras). */
 export const LOGO_RAIZ =
@@ -28,7 +29,7 @@ const img = (w: number, h: number, q: string) =>
   `https://img.usecurling.com/p/${w}/${h}?q=${encodeURIComponent(q)}`
 
 export const SITE_IMAGES = {
-  hero: img(1200, 1400, 'rustic clay pots kitchen wooden table'),
+  hero: fotoTachoVazio,
   bancada: fotoCozinha,
   ingredientes: img(900, 1100, 'farm fresh ingredients wooden crate'),
   // Fotos reais enviadas pelo cliente (dez/2026)

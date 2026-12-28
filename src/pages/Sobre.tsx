@@ -96,12 +96,12 @@ export default function Sobre() {
         <div className="relative reveal">
           <img
             src={SITE_IMAGES.hero}
-            alt="Panelas de barro e utensílios rústicos sobre mesa de madeira"
+            alt="Tacho vazio de duas alças, visto de cima, sobre fundo claro"
             width={1200}
-            height={1400}
+            height={900}
             loading="lazy"
             decoding="async"
-            className="borda-viva aspect-[5/6] w-full rounded-2xl object-cover"
+            className="borda-viva mix-blend-multiply aspect-[5/6] w-full rounded-2xl object-cover"
           />
           <div className="fita-kraft absolute -bottom-5 right-8 rounded-lg bg-white px-5 py-3 shadow-elevation">
             <p className="font-carimbo text-[0.65rem] text-foreground/70">Desde o primeiro lote</p>

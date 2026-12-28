@@ -235,7 +235,7 @@ export default function Index() {
           <div className="relative reveal">
             <img
               src={SITE_IMAGES.bancada}
-              alt="Panela de alumínio no fogo com torresmo em pedaços sendo preparado com colher de pau"
+              alt="Tacho sobre o fogão a lenha com torresmo sendo preparado com colher de pau e chamas embaixo"
               width={900}
               height={1100}
               loading="lazy"
