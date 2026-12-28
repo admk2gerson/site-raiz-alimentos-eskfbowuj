@@ -1,36 +1,94 @@
-import pb from '@/lib/pocketbase/client'
+/**
+ * Autenticação — API PHP (cPanel/MySQL) com fallback para PocketBase.
+ */
 
-/** Dados da conta de administrador logada. */
+import { pb } from '@/lib/pocketbase/client'
+import { ApiErroPhp, chamarPhp, comFallback, type RespostaApi } from '@/services/api-client'
+
 export interface Admin {
   id: string
   email: string
 }
 
-/**
- * Faz login com e-mail e senha contra a autenticação do PocketBase.
- * Lança o erro original quando as credenciais não são válidas.
- */
+interface RespostaAuthPhp {
+  acao: string
+  ok: boolean
+  admin?: Admin | null
+  erro?: string
+}
+
+/** Consulta a sessão atual (null quando ninguém está logado). */
+export async function quemSou(): Promise<Admin | null> {
+  try {
+    const r = await chamarPhp<RespostaAuthPhp>('auth.php', {
+      method: 'POST',
+      body: JSON.stringify({ acao: 'quem-sou' }),
+    })
+    return r.admin ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Entra com e-mail e senha (API PHP com sessão; fallback PocketBase auth). */
 export async function entrar(email: string, senha: string): Promise<Admin> {
-  const auth = await pb.collection('users').authWithPassword(email, senha)
-  const modelo = auth.record
-  return { id: modelo.id, email: modelo.email ?? email }
+  const { dados } = await comFallback<Admin>(
+    async () => {
+      const r = await chamarPhp<RespostaAuthPhp>('auth.php', {
+        method: 'POST',
+        body: JSON.stringify({ acao: 'login', email, senha }),
+      })
+      if (!r.ok || !r.admin) {
+        throw new ApiErroPhp(r.erro ?? 'Não foi possível entrar.', 401)
+      }
+      return r.admin
+    },
+    async () => {
+      const auth = await pb.collection('users').authWithPassword(email, senha)
+      return { id: auth.record.id, email: auth.record.email }
+    },
+  )
+  return dados
 }
 
-/** Encerra a sessão atual (limpa o token guardado no navegador). */
-export function sair(): void {
-  pb.authStore.clear()
+/** Encerra a sessão (nos dois backends, quando aplicável). */
+export async function sair(): Promise<void> {
+  try {
+    await chamarPhp<RespostaAuthPhp>('auth.php', {
+      method: 'POST',
+      body: JSON.stringify({ acao: 'sair' }),
+    })
+  } catch {
+    // segue: limpa também o PocketBase abaixo
+  }
+  try {
+    pb.authStore.clear()
+  } catch {
+    // sem sessão PocketBase
+  }
 }
 
-/**
- * Troca a senha da conta logada (exige a senha atual) e devolve a sessão
- * renovada, já reaplicada no cliente PocketBase.
- */
-export async function trocarSenha(senhaAtual: string, novaSenha: string): Promise<Admin> {
-  const auth = await pb.collection('users').update(pb.authStore.record?.id ?? '', {
-    oldPassword: senhaAtual,
-    password: novaSenha,
-    passwordConfirm: novaSenha,
-  })
-  const modelo = auth.record
-  return { id: modelo.id, email: modelo.email ?? pb.authStore.record?.email ?? '' }
+/** Troca a senha do admin logado. */
+export async function trocarSenha(senhaAtual: string, nova: string): Promise<void> {
+  await comFallback<null>(
+    async () => {
+      const r = await chamarPhp<RespostaAuthPhp>('auth.php', {
+        method: 'POST',
+        body: JSON.stringify({ acao: 'trocar-senha', senhaAtual, nova }),
+      })
+      if (!r.ok) {
+        throw new ApiErroPhp(r.erro ?? 'Não foi possível trocar a senha.', 400)
+      }
+      return null
+    },
+    async () => {
+      await pb.collection('users').update(pb.authStore.model?.id ?? '', {
+        password: nova,
+        oldPassword: senhaAtual,
+      })
+      return null
+    },
+  )
 }
+
+export type { RespostaApi }

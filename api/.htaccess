@@ -1,0 +1,19 @@
+# Protege arquivos internos da API Raiz Alimentos.
+<IfModule mod_authz_core.c>
+    <Files "config.php">
+        Require all denied
+    </Files>
+    <Files "erros.log">
+        Require all denied
+    </Files>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <Files "config.php">
+        Order allow,deny
+        Deny from all
+    </Files>
+    <Files "erros.log">
+        Order allow,deny
+        Deny from all
+    </Files>
+</IfModule>

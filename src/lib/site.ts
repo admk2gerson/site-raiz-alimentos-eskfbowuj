@@ -1,3 +1,14 @@
+/** URL base da API PHP na hospedagem (cPanel). Vazio = mesma origem (padrão no site publicado). */
+export const API_BASE = ''
+
+/** Endpoints da API PHP (api/*.php no public_html). */
+export const API_URLS = {
+  produtos: `${API_BASE}/api/produtos.php`,
+  categorias: `${API_BASE}/api/categorias.php`,
+  preferidos: `${API_BASE}/api/preferidos.php`,
+  auth: `${API_BASE}/api/auth.php`,
+} as const
+
 export const SITE_LINKS = {
   loja: 'https://loja.raizalimentos.com.br',
   instagram: 'https://www.instagram.com/raizprodutosalimenticios',

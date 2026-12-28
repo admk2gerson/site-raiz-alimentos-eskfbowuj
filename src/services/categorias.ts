@@ -1,6 +1,17 @@
-import pb from '@/lib/pocketbase/client'
-import { slugify } from '@/lib/produto-form'
+/**
+ * Categorias — API PHP (cPanel/MySQL) com fallback para PocketBase.
+ */
 
+import { pb } from '@/lib/pocketbase/client'
+import {
+  ApiErroPhp,
+  chamarPhp,
+  comFallback,
+  categoriaPhpParaCategoria,
+  type CategoriaPhp,
+} from '@/services/api-client'
+
+/** Categoria como o site consome (id em texto, como no PocketBase). */
 export interface Categoria {
   id: string
   nome: string
@@ -8,76 +19,89 @@ export interface Categoria {
   ordem: number
 }
 
-export interface DadosCategoria {
-  nome: string
-  /** null = automático (criação) ou manter o valor atual (edição). */
-  ordem: number | null
-}
-
-interface CategoriaRecord {
-  id: string
-  nome: string
-  slug: string
-  ordem: number
-}
-
-const paraCategoria = ({ id, nome, slug, ordem }: CategoriaRecord): Categoria => ({
-  id,
-  nome,
-  slug,
-  ordem: ordem ?? 0,
-})
-
+/** Lista todas as categorias, na ordem cadastrada. */
 export async function listarCategorias(): Promise<Categoria[]> {
-  const records = await pb
-    .collection('categorias')
-    .getFullList<CategoriaRecord>({ sort: 'ordem,nome' })
-  return records.map(paraCategoria)
+  const { dados } = await comFallback<Categoria[]>(
+    async () => {
+      const lista = await chamarPhp<CategoriaPhp[]>('categorias.php')
+      return lista.map(categoriaPhpParaCategoria)
+    },
+    async () => {
+      const registros = await pb
+        .collection('categorias')
+        .getFullList<{ id: string; nome: string; slug: string; ordem: number }>({
+          sort: 'ordem',
+        })
+      return registros.map((r) => ({
+        id: r.id,
+        nome: r.nome,
+        slug: r.slug,
+        ordem: r.ordem,
+      }))
+    },
+  )
+  return dados
 }
 
-/** Slug a partir do nome; se já existir em outra categoria, ganha sufixo numérico. */
-async function slugLivre(nome: string, ignorarId?: string): Promise<string> {
-  const base = slugify(nome) || `categoria-${Date.now()}`
-  let slug = base
-  for (let i = 2; i <= 50; i++) {
-    try {
-      const existente = await pb.collection('categorias').getFirstListItem(`slug = "${slug}"`)
-      if (existente.id === ignorarId) break
-      slug = `${base}-${i}`
-    } catch {
-      break // slug livre
-    }
-  }
-  return slug
+/** Cria uma categoria. Escrita: exige sessão (API PHP) ou regras do PocketBase. */
+export async function criarCategoria(dados: { nome: string; ordem?: number }): Promise<Categoria> {
+  const { dados: criada } = await comFallback<Categoria>(
+    async () => {
+      const r = await chamarPhp<CategoriaPhp>('categorias.php', {
+        method: 'POST',
+        body: JSON.stringify({ nome: dados.nome, ordem: dados.ordem ?? null }),
+      })
+      return categoriaPhpParaCategoria(r)
+    },
+    async () => {
+      const r = await pb
+        .collection('categorias')
+        .create<{ id: string; nome: string; slug: string; ordem: number }>({
+          nome: dados.nome,
+          ordem: dados.ordem ?? 0,
+        })
+      return { id: r.id, nome: r.nome, slug: r.slug, ordem: r.ordem }
+    },
+  )
+  return criada
 }
 
-async function proximaOrdem(): Promise<number> {
-  const ultima = await pb.collection('categorias').getList<CategoriaRecord>(1, 1, {
-    sort: '-ordem',
-  })
-  return (ultima.items[0]?.ordem ?? 0) + 1
+/** Renomeia (e reordena) uma categoria. */
+export async function atualizarCategoria(
+  id: string,
+  dados: { nome: string; ordem?: number },
+): Promise<Categoria> {
+  const { dados: salva } = await comFallback<Categoria>(
+    async () => {
+      const r = await chamarPhp<CategoriaPhp>(`categorias.php?id=${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ nome: dados.nome, ordem: dados.ordem ?? null }),
+      })
+      return categoriaPhpParaCategoria(r)
+    },
+    async () => {
+      const r = await pb
+        .collection('categorias')
+        .update<{ id: string; nome: string; slug: string; ordem: number }>(id, {
+          nome: dados.nome,
+          ...(dados.ordem !== undefined ? { ordem: dados.ordem } : {}),
+        })
+      return { id: r.id, nome: r.nome, slug: r.slug, ordem: r.ordem }
+    },
+  )
+  return salva
 }
 
-export async function criarCategoria(dados: DadosCategoria): Promise<Categoria> {
-  const slug = await slugLivre(dados.nome)
-  const ordem = dados.ordem ?? (await proximaOrdem())
-  const rec = await pb
-    .collection('categorias')
-    .create<CategoriaRecord>({ nome: dados.nome, slug, ordem })
-  return paraCategoria(rec)
-}
-
-export async function atualizarCategoria(id: string, dados: DadosCategoria): Promise<Categoria> {
-  const slug = await slugLivre(dados.nome, id)
-  const rec = await pb.collection('categorias').update<CategoriaRecord>(id, {
-    nome: dados.nome,
-    slug,
-    ...(dados.ordem !== null ? { ordem: dados.ordem } : {}),
-  })
-  return paraCategoria(rec)
-}
-
-/** Excluir a categoria deixa os produtos dela sem vínculo (relação não apaga produtos). */
+/** Exclui uma categoria (os produtos ficam sem vínculo). */
 export async function excluirCategoria(id: string): Promise<void> {
-  await pb.collection('categorias').delete(id)
+  await comFallback<null>(
+    async () => {
+      await chamarPhp<null>(`categorias.php?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+      return null
+    },
+    async () => {
+      await pb.collection('categorias').delete(id)
+      return null
+    },
+  )
 }
