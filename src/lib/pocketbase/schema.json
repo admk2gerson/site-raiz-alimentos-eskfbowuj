@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T01:44:00.178Z",
+  "generatedAt": "2026-12-28T01:57:54.903Z",
   "collections": [
     {
       "name": "users",
@@ -29,14 +29,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -84,7 +89,14 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["Petiscos", "Bebidas", "Presentes", "Mercearia", "Doces", "Molhos"]
+          "selectValues": [
+            "Petiscos",
+            "Bebidas",
+            "Presentes",
+            "Mercearia",
+            "Doces",
+            "Molhos"
+          ]
         },
         {
           "name": "foto",
@@ -117,14 +129,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
