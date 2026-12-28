@@ -152,6 +152,12 @@
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
   }
 
+  /* Tratamento de foto: clareia, aumenta contraste e realça cores — fotos de cozinha
+     escuras/amareladas ficam mais vivas, no mesmo estilo do site */
+  .foto-ajustada {
+    filter: brightness(1.18) contrast(1.12) saturate(1.15);
+  }
+
   /* Linha ondulada artesanal (separador de seção) */
   .onda {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='10' viewBox='0 0 80 10'%3E%3Cpath d='M0 5 Q 10 0 20 5 T 40 5 T 60 5 T 80 5' fill='none' stroke='%23804a2b' stroke-width='2'/%3E%3C/svg%3E");

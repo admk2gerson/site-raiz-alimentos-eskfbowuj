@@ -18,6 +18,7 @@ export const CONTATOS = {
 import fotoTorresmo from '@/assets/torremopote-08ba4.jpeg'
 import fotoCachaca from '@/assets/cachaca-f801a.jpeg'
 import fotoKitPresente from '@/assets/kit-52bd7.jpeg'
+import fotoCozinha from '@/assets/tacho-bf65e.jpeg'
 
 /** Logo original enviado pelo cliente (tacho com chamas, fundo branco — lê bem sobre superfícies claras). */
 export const LOGO_RAIZ =
@@ -28,7 +29,7 @@ const img = (w: number, h: number, q: string) =>
 
 export const SITE_IMAGES = {
   hero: img(1200, 1400, 'rustic clay pots kitchen wooden table'),
-  bancada: img(900, 1100, 'artisan hands pottery craft'),
+  bancada: fotoCozinha,
   ingredientes: img(900, 1100, 'farm fresh ingredients wooden crate'),
   // Fotos reais enviadas pelo cliente (dez/2026)
   torresmo: fotoTorresmo,

@@ -39,7 +39,7 @@ const PREFERIDOS_DA_CASA: ProdutoPreferido[] = [
     nome: 'Cachaça artesanal 275ml',
     descricao:
       'Uma dose da tradição brasileira em garrafa de 275ml, selecionada para acompanhar bons encontros e sabores da roça.',
-    preco: 24.9,
+    preco: 15,
     categoria: 'Bebidas',
     foto: 'cachaca',
     slug: 'cachaca-artesanal-275ml',
@@ -235,12 +235,12 @@ export default function Index() {
           <div className="relative reveal">
             <img
               src={SITE_IMAGES.bancada}
-              alt="Mãos trabalhando de forma artesanal sobre bancada de madeira"
+              alt="Panela de alumínio no fogo com torresmo em pedaços sendo preparado com colher de pau"
               width={900}
               height={1100}
               loading="lazy"
               decoding="async"
-              className="borda-viva aspect-[4/5] w-full rounded-2xl object-cover"
+              className="foto-ajustada borda-viva aspect-[4/5] w-full rounded-2xl object-cover"
             />
             <div className="fita-kraft absolute -bottom-5 left-8 rounded-lg bg-white px-5 py-3 shadow-elevation">
               <p className="font-carimbo text-[0.65rem] text-foreground/70">
