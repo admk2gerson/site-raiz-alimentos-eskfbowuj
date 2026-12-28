@@ -1,0 +1,61 @@
+name: Build do site (zip para cPanel)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências (npm ci, com fallback para npm install)
+        run: npm ci || npm install
+
+      - name: Gerar o build de produção
+        run: npm run build
+
+      - name: Garantir o .htaccess em dist/
+        run: |
+          if [ ! -f dist/.htaccess ]; then
+            echo "dist/.htaccess não existe após o build; copiando public/.htaccess"
+            cp public/.htaccess dist/.htaccess
+          fi
+          ls -la dist/
+
+      - name: Compactar o conteúdo de dist/ (inclui arquivos ocultos)
+        run: |
+          cd dist
+          zip -r ../raiz-alimentos-site.zip .
+          cd ..
+          echo "Conteúdo do zip:"
+          unzip -l raiz-alimentos-site.zip
+          unzip -l raiz-alimentos-site.zip | grep -q "index.html"
+          unzip -l raiz-alimentos-site.zip | grep -q "\.htaccess"
+
+      - name: Guardar o zip como artefato da execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: raiz-alimentos-site
+          path: raiz-alimentos-site.zip
+          include-hidden-files: true
+
+      - name: Criar release com o zip para download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: site-v${{ github.run_number }}
+          name: Site Raiz Alimentos - build ${{ github.run_number }}
+          files: raiz-alimentos-site.zip
+          fail_on_unmatched_files: true
