@@ -20,10 +20,10 @@ import fotoCachaca from '@/assets/cachaca-f801a.jpeg'
 import fotoKitPresente from '@/assets/kit-52bd7.jpeg'
 import fotoCozinha from '@/assets/fogaodelenhacomtacho-19daa.png'
 import fotoTachoVazio from '@/assets/tacho-026fa.png'
+import logoRaiz from '@/assets/logo-ab276.jpeg'
 
-/** Logo original enviado pelo cliente (tacho com chamas, fundo branco — lê bem sobre superfícies claras). */
-export const LOGO_RAIZ =
-  'https://dagtlwojkqyivnjgveda.supabase.co/storage/v1/object/public/message-attachments/47c6ea27-b9e5-426d-aefa-cd319f77dd14/logoraizalimentos-063cc.jpg'
+/** Logo oficial enviado pelo cliente (tacho preto com chamas, "RAIZ" e slogan em preto, fundo branco — usar sobre fundo claro com mix-blend-multiply). */
+export const LOGO_RAIZ = logoRaiz
 
 const img = (w: number, h: number, q: string) =>
   `https://img.usecurling.com/p/${w}/${h}?q=${encodeURIComponent(q)}`
