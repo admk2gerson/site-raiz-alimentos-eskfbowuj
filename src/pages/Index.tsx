@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Instagram, Leaf, MapPin, ShoppingBag, Sprout, Star } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { AVISO_18, LOGO_RAIZ, SITE_IMAGES, SITE_LINKS, getProductImage } from '@/lib/site'
-import { listarProdutos, type Produto } from '@/services/produtos'
+import { LOGO_RAIZ, SITE_IMAGES, SITE_LINKS, getProductImage } from '@/lib/site'
 import { useReveal } from '@/hooks/use-reveal'
 
 const PILARES = [
@@ -26,43 +25,46 @@ const PILARES = [
   },
 ]
 
-const DESTAQUES_FALLBACK = [
+const PREFERIDOS_DA_CASA: ProdutoPreferido[] = [
   {
-    id: 'fallback-torresmo',
     nome: 'Torresmo artesanal 500g',
-    descricao: 'Crocante por fora, macio por dentro — a receita da casa em pequenos lotes.',
+    descricao:
+      'Crocante por fora, macio por dentro e preparado em pequenos lotes para preservar o sabor da receita da casa.',
     preco: 30,
     categoria: 'Petiscos',
     foto: 'torresmo',
     slug: 'torresmo-artesanal-500g',
-    destaque: true,
-    ordem: 1,
   },
   {
-    id: 'fallback-kit',
+    nome: 'Cachaça artesanal 275ml',
+    descricao:
+      'Uma dose da tradição brasileira em garrafa de 275ml, selecionada para acompanhar bons encontros e sabores da roça.',
+    preco: 24.9,
+    categoria: 'Bebidas',
+    foto: 'cachaca',
+    slug: 'cachaca-artesanal-275ml',
+  },
+  {
     nome: 'Kit presente Raiz',
-    descricao: 'Delícias artesanais em caixa de apresentação rústica, pronta para presentear.',
+    descricao:
+      'Seleção de delícias artesanais em uma caixa com apresentação rústica, pronta para surpreender em qualquer ocasião.',
     preco: 79.9,
     categoria: 'Presentes',
     foto: 'kit-presente',
     slug: 'kit-presente-raiz',
-    destaque: true,
-    ordem: 3,
-  },
-  {
-    id: 'fallback-geleia',
-    nome: 'Geleia artesanal 240g',
-    descricao: 'Textura generosa e sabor de fruta para cafés, tábuas e sobremesas.',
-    preco: 22,
-    categoria: 'Doces',
-    foto: 'geleia',
-    slug: 'geleia-artesanal-240g',
-    destaque: false,
-    ordem: 5,
   },
 ]
 
 const brl = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+interface ProdutoPreferido {
+  nome: string
+  descricao: string
+  preco: number
+  categoria: string
+  foto: string
+  slug: string
+}
 
 export default function Index() {
   const rootRef = useReveal<HTMLDivElement>()
@@ -197,7 +199,7 @@ export default function Index() {
         </div>
       </section>
 
-      {/* ── Destaques da loja (dados do PocketBase, com reserva local) ── */}
+      {/* ── Preferidos da casa (dado fixo no código, sem depender do banco) ── */}
       <section aria-labelledby="titulo-destaques" className="bg-kraft py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-6 reveal">
@@ -335,44 +337,12 @@ export default function Index() {
   )
 }
 
-/** Carrossel/grade de destaques: busca no PocketBase com reserva local em caso de erro. */
+/** Grade dos preferidos: dado 100% fixo no código, nenhuma chamada ao banco. */
 function ListaDestaques() {
-  const [produtos, setProdutos] = useState<Produto[] | null>(null)
-
-  useEffect(() => {
-    let ativo = true
-    listarProdutos()
-      .then((todos) => {
-        if (!ativo) return
-        const destacados = todos.filter((p) => p.destaque)
-        setProdutos(destacados.length > 0 ? destacados : todos.slice(0, 3))
-      })
-      .catch(() => {
-        if (ativo) setProdutos(DESTAQUES_FALLBACK)
-      })
-    return () => {
-      ativo = false
-    }
-  }, [])
-
-  if (produtos === null) {
-    return (
-      <div className="mt-12 grid gap-8 md:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="borda-viva rounded-2xl bg-card p-4">
-            <div className="aspect-[4/3] w-full animate-pulse rounded-xl bg-kraft" />
-            <div className="mt-5 h-5 w-2/3 animate-pulse rounded bg-kraft" />
-            <div className="mt-3 h-4 w-full animate-pulse rounded bg-kraft" />
-          </div>
-        ))}
-      </div>
-    )
-  }
-
   return (
     <ul className="mt-12 grid gap-8 md:grid-cols-3">
-      {produtos.slice(0, 3).map((produto) => (
-        <li key={produto.id} className="reveal">
+      {PREFERIDOS_DA_CASA.map((produto) => (
+        <li key={produto.slug} className="reveal">
           <article className="fita-kraft borda-viva group flex h-full flex-col rounded-2xl bg-card pt-4">
             <img
               src={getProductImage(produto)}

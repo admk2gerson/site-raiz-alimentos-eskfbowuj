@@ -1,0 +1,11 @@
+# Habilita o motor de reescrita do Apache (necessário em hospedagens cPanel)
+RewriteEngine On
+
+# Se o arquivo ou pasta pedida existir (imagens, CSS, JS, favicon...), serve direto
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Qualquer outra rota (/produtos, /sobre, /cadastrar...) cai no index.html,
+# para o React Router assumir a navegação (evita erro 404 ao recarregar a página)
+RewriteRule ^ index.html [L]
