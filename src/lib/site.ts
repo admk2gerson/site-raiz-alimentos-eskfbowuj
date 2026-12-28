@@ -15,6 +15,10 @@ export const CONTATOS = {
   endereco: 'Rua Sebastião Barrinuevo Vega, n.º 668 - Rio Acima - Vargem-SP',
 } as const
 
+import fotoTorresmo from '@/assets/torremopote-08ba4.jpeg'
+import fotoCachaca from '@/assets/cachaca-f801a.jpeg'
+import fotoKitPresente from '@/assets/kit-52bd7.jpeg'
+
 /** Logo original enviado pelo cliente (tacho com chamas, fundo branco — lê bem sobre superfícies claras). */
 export const LOGO_RAIZ =
   'https://dagtlwojkqyivnjgveda.supabase.co/storage/v1/object/public/message-attachments/47c6ea27-b9e5-426d-aefa-cd319f77dd14/logoraizalimentos-063cc.jpg'
@@ -26,9 +30,10 @@ export const SITE_IMAGES = {
   hero: img(1200, 1400, 'rustic clay pots kitchen wooden table'),
   bancada: img(900, 1100, 'artisan hands pottery craft'),
   ingredientes: img(900, 1100, 'farm fresh ingredients wooden crate'),
-  torresmo: img(1000, 750, 'pork cracklings rustic wooden board'),
-  cachaca: img(1000, 750, 'artisan glass bottle wooden barrel'),
-  'kit-presente': img(1000, 750, 'kraft gift box jute twine'),
+  // Fotos reais enviadas pelo cliente (dez/2026)
+  torresmo: fotoTorresmo,
+  cachaca: fotoCachaca,
+  'kit-presente': fotoKitPresente,
   farinha: img(1000, 750, 'cassava flour rustic bowl'),
   geleia: img(1000, 750, 'homemade jam jar linen'),
   'molho-pimenta': img(1000, 750, 'chili peppers sauce jar rustic'),
