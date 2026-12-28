@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Loader2, PackagePlus } from 'lucide-react'
+import { CheckCircle2, Loader2, LogOut, PackagePlus } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
@@ -34,11 +34,29 @@ import {
 } from '@/lib/produto-form'
 import { cadastrarProduto } from '@/services/cadastrar-produto'
 import { useReveal } from '@/hooks/use-reveal'
+import { useSessao } from '@/hooks/use-sessao'
+import { sair } from '@/services/auth'
 import { GerenciarCategorias } from '@/components/cadastro/GerenciarCategorias'
 import { VincularCategorias } from '@/components/cadastro/VincularCategorias'
+import { TelaLogin } from '@/components/cadastro/TelaLogin'
+import { TrocarSenha } from '@/components/cadastro/TrocarSenha'
 import { listarCategorias, type Categoria } from '@/services/categorias'
 
 export default function Cadastrar() {
+  const rootRef = useReveal<HTMLDivElement>()
+  const { admin, atualizarConta } = useSessao()
+
+  // Sem sessão de administrador, o que aparece é a tela de login — a área de
+  // gerenciamento (produtos, categorias e vínculos) nem é montada.
+  if (!admin) {
+    return <TelaLogin aoEntrar={atualizarConta} />
+  }
+
+  return <PainelCadastro />
+}
+
+/** Área de gerenciamento de produtos e categorias (só montada com sessão ativa). */
+function PainelCadastro() {
   const rootRef = useReveal<HTMLDivElement>()
   const [cadastrado, setCadastrado] = useState<string | null>(null)
   const [erroServidor, setErroServidor] = useState<string | null>(null)
@@ -104,6 +122,19 @@ export default function Cadastrar() {
             Adicione um novo item ao catálogo. Ele aparece na página de produtos assim que for
             salvo.
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <TrocarSenha aoTrocar={carregarCategorias} />
+            <Button
+              type="button"
+              onClick={sair}
+              variant="outline"
+              size="sm"
+              className="rounded-full border-[1.5px] border-foreground/50 font-carimbo text-xs"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Sair
+            </Button>
+          </div>
         </div>
       </section>
 
