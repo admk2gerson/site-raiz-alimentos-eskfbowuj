@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T14:44:56.258Z",
+  "generatedAt": "2026-12-28T14:57:02.930Z",
   "collections": [
     {
       "name": "users",
@@ -82,7 +82,7 @@
         {
           "name": "categoria",
           "type": "select",
-          "required": true,
+          "required": false,
           "system": false,
           "selectValues": ["Petiscos", "Bebidas", "Presentes", "Mercearia", "Doces", "Molhos"]
         },
@@ -125,12 +125,65 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "categoria_rel",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "categorias"
         }
       ],
       "indexes": [
         "CREATE UNIQUE INDEX idx_produtos_slug ON produtos (slug)",
         "CREATE INDEX idx_produtos_ordem ON produtos (ordem)"
       ]
+    },
+    {
+      "name": "categorias",
+      "type": "base",
+      "apiRules": {
+        "list": "",
+        "view": "",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "nome",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "ordem",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_categorias_slug ON categorias (slug)"]
     }
   ]
 }
