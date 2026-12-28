@@ -163,8 +163,8 @@ O `.htaccess` é oculto, então o cPanel não mostra por padrão. Para vê-lo:
    - a pasta `assets/`;
    - o arquivo **`.htaccess`**.
 
-Se o `.htaccess` não aparecer, o ZIP provavelmente foi gerado sem ele. Volte à etapa 1.4, coloque o
-arquivo em `dist/`, gere o `.zip` de novo e repita a etapa 3.
+Se o `.htaccess` não aparecer, o ZIP provavelmente foi gerado sem ele. Volte à etapa 1.4, confira se
+ele está em `dist/` (e avise quem desenvolveu o site se não estiver), gere o `.zip` de novo e repita a etapa 3.
 
 ---
 

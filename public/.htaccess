@@ -1,11 +1,11 @@
-# Habilita o motor de reescrita do Apache (necessário em hospedagens cPanel)
-RewriteEngine On
-
-# Se o arquivo ou pasta pedida existir (imagens, CSS, JS, favicon...), serve direto
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
-
-# Qualquer outra rota (/produtos, /sobre, /cadastrar...) cai no index.html,
-# para o React Router assumir a navegação (evita erro 404 ao recarregar a página)
-RewriteRule ^ index.html [L]
+# Regras para o Apache (hospedagem cPanel) servir o site de página única (SPA).
+# Quando o endereço não corresponde a um arquivo ou pasta existente (ex.: /produtos, /cadastrar),
+# o servidor entrega o index.html e o React Router abre a página certa.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
