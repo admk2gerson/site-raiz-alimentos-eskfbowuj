@@ -90,8 +90,8 @@ export default function Index() {
             </h1>
 
             <p className="mt-7 max-w-md text-lg leading-relaxed text-muted-foreground">
-              Torresmo, cachaça e delícias da casa, feitas à mão em Bragança Paulista e Vargem/SP —
-              e enviadas para todo o Brasil.
+              Torresmo, cachaça e delícias da casa, feitas à mão em Vargem/SP — e enviadas para todo
+              o Brasil.
             </p>
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
@@ -127,7 +127,7 @@ export default function Index() {
 
             <p className="mt-8 flex items-center gap-2 font-carimbo text-[0.65rem] text-foreground/60">
               <MapPin className="size-4 text-oliva" aria-hidden="true" />
-              Bragança Paulista e Vargem/SP · enviamos para todo o Brasil
+              Vargem/SP · enviamos para todo o Brasil
             </p>
           </div>
 
@@ -136,7 +136,7 @@ export default function Index() {
             <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-white px-10 py-12 shadow-elevation sm:px-14">
               <img
                 src={LOGO_RAIZ}
-                alt="Logo da Raiz: tacho de ferro sobre chamas com a palavra RAIZ"
+                alt="Logo da Raiz: tacho sobre chamas com a palavra RAIZ"
                 width={500}
                 height={250}
                 className="h-auto w-64 mix-blend-multiply sm:w-80"
@@ -250,13 +250,13 @@ export default function Index() {
           <div className="reveal">
             <p className="font-carimbo text-[0.65rem] text-oliva">Nossa cozinha</p>
             <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
-              Do tacho de ferro direto para a sua mesa
+              Do tacho direto para a sua mesa
             </h2>
             <p className="mt-6 leading-relaxed text-muted-foreground">
-              Na Raiz, nada corre contra o relógio. O torresmo frita em tacho de ferro como manda a
-              receita da família, a cachaça descansa em barris e as geleias engarrafam o sabor da
-              fruta da estação. É assim desde o primeiro lote — do jeito artesanal, em Bragança
-              Paulista e Vargem, no interior de São Paulo.
+              Na Raiz, nada corre contra o relógio. O torresmo frita no tacho como manda a receita
+              da família, a cachaça descansa em barris e as geleias engarrafam o sabor da fruta da
+              estação. É assim desde o primeiro lote — do jeito artesanal, em Vargem, no interior de
+              São Paulo.
             </p>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Hoje, quem está longe também prova: a loja online entrega em todo o Brasil.

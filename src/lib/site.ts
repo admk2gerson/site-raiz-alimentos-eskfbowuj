@@ -3,7 +3,19 @@ export const SITE_LINKS = {
   instagram: 'https://www.instagram.com/raizprodutosalimenticios',
 } as const
 
-/** Logo original enviado pelo cliente (tacho de ferro com chamas, fundo branco — lê bem sobre superfícies claras). */
+/** Contatos oficiais da Raiz (pedidos pelo cliente). */
+export const CONTATOS = {
+  telefoneExibicao: '(11) 94361-0901',
+  telefoneLink: 'tel:+5511943610901',
+  whatsExibicao: '11 94361-0901',
+  whatsLink:
+    'https://wa.me/5511943610901?text=' +
+    encodeURIComponent('Olá! Vim pelo site da Raiz Produtos Alimentícios.'),
+  email: 'comercial@raizalimentos.com.br',
+  endereco: 'Rua Sebastião Barrinuevo Vega, n.º 668 - Rio Acima - Vargem-SP',
+} as const
+
+/** Logo original enviado pelo cliente (tacho com chamas, fundo branco — lê bem sobre superfícies claras). */
 export const LOGO_RAIZ =
   'https://dagtlwojkqyivnjgveda.supabase.co/storage/v1/object/public/message-attachments/47c6ea27-b9e5-426d-aefa-cd319f77dd14/logoraizalimentos-063cc.jpg'
 
@@ -19,7 +31,7 @@ export const SITE_IMAGES = {
   'kit-presente': img(1000, 750, 'kraft gift box jute twine'),
   farinha: img(1000, 750, 'cassava flour rustic bowl'),
   geleia: img(1000, 750, 'homemade jam jar linen'),
-  molho: img(1000, 750, 'chili peppers sauce jar rustic'),
+  'molho-pimenta': img(1000, 750, 'chili peppers sauce jar rustic'),
 } as const
 
 export type ProductImageKey = keyof typeof SITE_IMAGES

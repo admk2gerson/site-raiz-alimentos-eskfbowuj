@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Instagram, Leaf, Menu, ShoppingBag } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Instagram,
+  Leaf,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  ShoppingBag,
+} from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -13,7 +23,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { LOGO_RAIZ, SITE_LINKS } from '@/lib/site'
+import { CONTATOS, LOGO_RAIZ, SITE_LINKS } from '@/lib/site'
 import { useScrollPassado } from '@/hooks/use-scroll-passado'
 
 export const navItems = [
@@ -239,15 +249,57 @@ export default function Layout() {
               @raizprodutosalimenticios
               <span className="sr-only">(abre em nova aba)</span>
             </a>
+            <Link
+              to="/cadastrar"
+              className="mt-5 block text-[0.7rem] text-foreground/40 underline-offset-4 hover:text-foreground/70 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Cadastrar produto
+            </Link>
           </div>
 
           <div>
             <h2 className="font-carimbo text-[0.65rem] text-foreground/60">Onde encontrar</h2>
             <p className="mt-5 text-sm leading-relaxed text-foreground/80">
-              Bragança Paulista e Vargem/SP
+              Vargem/SP
               <br />
               Vendas online para todo o Brasil.
             </p>
+            <address className="mt-5 space-y-2 text-sm not-italic leading-relaxed text-foreground/80">
+              <p className="flex items-center gap-2">
+                <Phone className="size-4 shrink-0 text-terracota" aria-hidden="true" />
+                <a
+                  href={CONTATOS.telefoneLink}
+                  className="underline-offset-4 hover:text-terracota hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {CONTATOS.telefoneExibicao}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <MessageCircle className="size-4 shrink-0 text-oliva" aria-hidden="true" />
+                <a
+                  href={CONTATOS.whatsLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline-offset-4 hover:text-terracota hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  WhatsApp {CONTATOS.whatsExibicao}
+                  <span className="sr-only">(abre em nova aba)</span>
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail className="size-4 shrink-0 text-terracota" aria-hidden="true" />
+                <a
+                  href={`mailto:${CONTATOS.email}`}
+                  className="break-all underline-offset-4 hover:text-terracota hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {CONTATOS.email}
+                </a>
+              </p>
+              <p className="flex items-start gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-oliva" aria-hidden="true" />
+                {CONTATOS.endereco}
+              </p>
+            </address>
           </div>
         </div>
 

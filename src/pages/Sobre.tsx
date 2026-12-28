@@ -1,8 +1,18 @@
 import { useEffect } from 'react'
-import { ArrowUpRight, Instagram, MapPin, ShoppingBag, Sprout, Star } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShoppingBag,
+  Sprout,
+  Star,
+} from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { LOGO_RAIZ, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
+import { CONTATOS, LOGO_RAIZ, SITE_IMAGES, SITE_LINKS } from '@/lib/site'
 import { useReveal } from '@/hooks/use-reveal'
 
 const VALORES = [
@@ -21,8 +31,7 @@ const VALORES = [
   {
     icone: MapPin,
     titulo: 'Raiz no interior',
-    texto:
-      'Somos de Bragança Paulista e Vargem/SP — e levamos esse sabor para todo o Brasil pela loja online.',
+    texto: 'Somos de Vargem/SP — e levamos esse sabor para todo o Brasil pela loja online.',
   },
 ]
 
@@ -47,15 +56,15 @@ export default function Sobre() {
               <span className="italic text-terracota">com raiz no interior</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              A Raiz nasceu na cozinha de casa, entre Bragança Paulista e Vargem/SP. Do torresmo
-              frito no tacho de ferro às geleias engarrafadas à mão, tudo o que produzimos carrega o
-              mesmo cuidado: fazer devagar, fazer bem, fazer com alma.
+              A Raiz nasceu na cozinha de casa, em Vargem/SP. Do torresmo frito no tacho às geleias
+              engarrafadas à mão, tudo o que produzimos carrega o mesmo cuidado: fazer devagar,
+              fazer bem, fazer com alma.
             </p>
           </div>
           <div className="fita-kraft mx-auto w-fit rounded-2xl border-[1.5px] border-foreground/60 bg-white px-10 py-12 shadow-elevation">
             <img
               src={LOGO_RAIZ}
-              alt="Logo da Raiz: tacho de ferro sobre chamas com a palavra RAIZ"
+              alt="Logo da Raiz: tacho sobre chamas com a palavra RAIZ"
               width={500}
               height={250}
               className="h-auto w-56 mix-blend-multiply sm:w-72"
@@ -71,11 +80,11 @@ export default function Sobre() {
         <div className="reveal">
           <p className="font-carimbo text-[0.65rem] text-terracota">Como tudo começou</p>
           <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
-            O tacho de ferro que virou marca
+            O tacho que virou marca
           </h2>
           <p className="mt-6 leading-relaxed text-muted-foreground">
-            O tacho de ferro passava gerações na família, sempre no fogo, sempre cheio. Foi nele que
-            o primeiro torresmo da Raiz foi feito — e é ele que estampa o nosso logo até hoje. O que
+            O tacho passava gerações na família, sempre no fogo, sempre cheio. Foi nele que o
+            primeiro torresmo da Raiz foi feito — e é ele que estampa o nosso logo até hoje. O que
             começou como receita de domingo entre vizinhos virou uma cozinha de produção artesanal,
             com os mesmos gestos e o mesmo capricho.
           </p>
@@ -142,14 +151,49 @@ export default function Sobre() {
                 Do interior de São Paulo para o Brasil
               </h2>
               <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">
-                Produzimos em Bragança Paulista e Vargem/SP. Quem está perto encontra nossos
-                produtos na região; quem está longe compra pela loja online e recebe em casa, em
-                qualquer estado do país.
+                Produzimos em Vargem/SP. Quem está perto encontra nossos produtos na região; quem
+                está longe compra pela loja online e recebe em casa, em qualquer estado do país.
               </p>
               <p className="mt-6 flex items-center gap-2 font-carimbo text-[0.65rem] text-foreground/70">
                 <MapPin className="size-4 text-terracota" aria-hidden="true" />
-                Bragança Paulista · Vargem/SP · entregas em todo o Brasil
+                Vargem/SP · entregas em todo o Brasil
               </p>
+              <address className="mt-8 grid gap-4 text-sm not-italic text-foreground/80 sm:grid-cols-2">
+                <p className="flex items-center gap-2">
+                  <Phone className="size-4 shrink-0 text-terracota" aria-hidden="true" />
+                  <a
+                    href={CONTATOS.telefoneLink}
+                    className="underline-offset-4 hover:text-terracota hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {CONTATOS.telefoneExibicao}
+                  </a>
+                </p>
+                <p className="flex items-center gap-2">
+                  <MessageCircle className="size-4 shrink-0 text-oliva" aria-hidden="true" />
+                  <a
+                    href={CONTATOS.whatsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline-offset-4 hover:text-terracota hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    WhatsApp {CONTATOS.whatsExibicao}
+                    <span className="sr-only">(abre em nova aba)</span>
+                  </a>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Mail className="size-4 shrink-0 text-terracota" aria-hidden="true" />
+                  <a
+                    href={`mailto:${CONTATOS.email}`}
+                    className="break-all underline-offset-4 hover:text-terracota hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {CONTATOS.email}
+                  </a>
+                </p>
+                <p className="flex items-start gap-2 sm:col-span-2">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-oliva" aria-hidden="true" />
+                  {CONTATOS.endereco}
+                </p>
+              </address>
             </div>
             <span
               className="carimbo hidden border-oliva text-oliva md:inline-flex"
@@ -168,8 +212,33 @@ export default function Sobre() {
             Vamos conversar?
           </h2>
           <p className="mt-4 text-creme/85">
-            Encomendas, revenda ou só um alô: fale com a gente pela loja ou acompanhe o dia a dia da
-            cozinha no Instagram.
+            Encomendas, revenda ou só um alô: chame no WhatsApp, escreva um e-mail ou acompanhe o
+            dia a dia da cozinha no Instagram.
+          </p>
+          <p className="mt-6 flex flex-col items-center gap-3 text-sm text-creme/90">
+            <a
+              href={CONTATOS.whatsLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-creme/70 px-6 font-carimbo text-xs hover:bg-creme/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-creme focus-visible:ring-offset-2 focus-visible:ring-offset-terracota"
+            >
+              <MessageCircle className="size-4" aria-hidden="true" />
+              WhatsApp {CONTATOS.whatsExibicao}
+              <span className="sr-only">(abre em nova aba)</span>
+            </a>
+            <span>
+              {CONTATOS.telefoneExibicao} ·{' '}
+              <a
+                href={`mailto:${CONTATOS.email}`}
+                className="underline underline-offset-4 hover:text-creme"
+              >
+                {CONTATOS.email}
+              </a>
+            </span>
+            <span className="flex items-center gap-2">
+              <MapPin className="size-4" aria-hidden="true" />
+              {CONTATOS.endereco}
+            </span>
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button

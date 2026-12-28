@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import Index from './pages/Index'
 import Produtos from './pages/Produtos'
 import Sobre from './pages/Sobre'
+import Cadastrar from './pages/Cadastrar'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/produtos" element={<Produtos />} />
           <Route path="/sobre" element={<Sobre />} />
+          <Route path="/cadastrar" element={<Cadastrar />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
