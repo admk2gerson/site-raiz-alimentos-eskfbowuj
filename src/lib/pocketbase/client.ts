@@ -13,4 +13,5 @@ const URL_PADRAO_POCKETBASE = 'https://site-raiz-alimentos-221c7.shrd01.internal
 const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL || URL_PADRAO_POCKETBASE)
 pb.autoCancellation(false)
 
+export { pb }
 export default pb

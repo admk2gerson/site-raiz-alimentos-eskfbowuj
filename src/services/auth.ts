@@ -2,7 +2,7 @@
  * Autenticação — API PHP (cPanel/MySQL) com fallback para PocketBase.
  */
 
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 import { ApiErroPhp, chamarPhp, comFallback, type RespostaApi } from '@/services/api-client'
 
 export interface Admin {

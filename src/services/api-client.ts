@@ -7,7 +7,7 @@
  * Assim o preview continua funcionando enquanto o cPanel não está migrado.
  */
 
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 import { API_BASE } from '@/lib/site'
 import type { Produto, ProdutoRecord } from '@/services/produtos'
 import type { Categoria } from '@/services/categorias'
@@ -107,6 +107,16 @@ export async function comFallback<T>(
 /* Conversões de formato entre a API PHP e os tipos usados no site.    */
 /* ------------------------------------------------------------------ */
 
+/** Nome de exibição da categoria: vínculo do banco → texto antigo → "Sem categoria". */
+export function nomeCategoria(
+  categoria: string,
+  categoriaRel: string,
+  nomesPorId: Record<string, string> = {},
+): string {
+  if (categoriaRel !== '' && nomesPorId[categoriaRel]) return nomesPorId[categoriaRel]
+  return categoria !== '' ? categoria : 'Sem categoria'
+}
+
 /** Produto da API PHP → Produto do site (mesmos campos do PocketBase). */
 export function produtoPhpParaProduto(p: ProdutoPhp): Produto {
   return {
@@ -117,6 +127,7 @@ export function produtoPhpParaProduto(p: ProdutoPhp): Produto {
     preco: p.preco,
     categoria: p.categoria ?? '',
     categoriaRel: p.categoriaId ? p.categoriaId : '',
+    categoriaNome: p.categoriaNome || (p.categoria ?? '') || 'Sem categoria',
     foto: p.foto,
     destaque: p.destaque,
     ordem: p.ordem,

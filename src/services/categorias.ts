@@ -2,7 +2,7 @@
  * Categorias — API PHP (cPanel/MySQL) com fallback para PocketBase.
  */
 
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 import {
   ApiErroPhp,
   chamarPhp,
