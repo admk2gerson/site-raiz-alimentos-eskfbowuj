@@ -1,0 +1,51 @@
+name: Gerar site (zip)
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo_api:
+        description: 'Fonte de dados do site no build'
+        type: choice
+        required: true
+        default: pocketbase
+        options:
+          - pocketbase
+          - cpanel
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar o site (modo ${{ inputs.modo_api }})
+        run: npm run build
+        env:
+          VITE_API_MODE: ${{ inputs.modo_api }}
+
+      - name: Juntar o zip (site + api + instalar.php)
+        run: |
+          mkdir -p pacote
+          cp -r dist/. pacote/
+          cp -r api pacote/api
+          cp public_html/instalar.php pacote/instalar.php
+          cd pacote
+          zip -r ../raiz-alimentos-site.zip .
+          cd ..
+
+      - name: Publicar o artefato raiz-alimentos-site.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: raiz-alimentos-site
+          path: raiz-alimentos-site.zip
+          if-no-files-found: error

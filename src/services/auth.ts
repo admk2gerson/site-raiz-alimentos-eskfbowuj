@@ -5,7 +5,7 @@
  */
 
 import pb from '@/lib/pocketbase/client'
-import { chamarPhp, comFallback, ApiErroPhp } from '@/services/api-client'
+import { chamarPhp, comFallback, ApiErroPhp, modoCpanel } from '@/services/api-client'
 
 export interface Admin {
   id: string
@@ -20,15 +20,14 @@ interface RespostaAuthPhp {
 
 /** Consulta a sessão atual (null quando ninguém está logado). */
 export async function quemSou(): Promise<Admin | null> {
-  // Modo pocketbase: a sessão vive no authStore (useSessao observa lá).
-  if (
-    !comFallback<boolean>(
-      () => true,
-      () => false,
-    )
-  )
-    return null
+  // Modo pocketbase: a sessão vive no authStore (useSessao observa lá);
+  // nem tentamos a API PHP, que não existe no preview.
+  if (!modoCpanel) {
+    const modelo = pb.authStore.record
+    return modelo && pb.authStore.isValid ? { id: modelo.id, email: modelo.email ?? '' } : null
+  }
 
+  // Modo cpanel: a sessão vive num cookie PHP; perguntamos à API quem é o admin.
   try {
     const r = await chamarPhp<RespostaAuthPhp>('auth.php', {
       method: 'POST',

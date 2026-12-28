@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import pb from '@/lib/pocketbase/client'
 import type { Admin } from '@/services/auth'
-import { modoCpanel } from '@/services/api-client'
+import { modoCpanel, chamarPhp } from '@/services/api-client'
 
-/** Sessão do admin no modo atual: authStore do PocketBase ou sessão PHP. */
+/**
+ * Sessão do admin no modo atual:
+ * - pocketbase: observa o authStore do PocketBase (onChange);
+ * - cpanel: a sessão vive num cookie PHP — perguntamos a /api/auth.php quem é o admin.
+ */
 export function useSessao() {
   const [admin, setAdmin] = useState<Admin | null>(() => {
     if (modoCpanel) return null // definido no efeito abaixo, via /api/auth.php
@@ -22,17 +26,14 @@ export function useSessao() {
       // onChange devolve a função de desinscrição — usada no cleanup.
       return pb.authStore.onChange(observador)
     }
-    // Modo cPanel: a sessão vive num cookie PHP; perguntamos à API quem é o admin.
+    // Modo cPanel: auth.php só aceita POST e responde {id, email} direto.
     let ativo = true
-    fetch('/api/auth.php?acao=quem-sou', { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : null))
+    chamarPhp<Admin | null>('auth.php', {
+      method: 'POST',
+      body: JSON.stringify({ acao: 'quem-sou' }),
+    })
       .then((corpo) => {
-        if (!ativo) return
-        if (corpo && corpo.ok && corpo.admin) {
-          setAdmin({ id: String(corpo.admin.id), email: String(corpo.admin.email) })
-        } else {
-          setAdmin(null)
-        }
+        if (ativo) setAdmin(corpo && corpo.id ? { id: corpo.id, email: corpo.email ?? '' } : null)
       })
       .catch(() => {
         if (ativo) setAdmin(null)

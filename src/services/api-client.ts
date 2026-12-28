@@ -44,7 +44,10 @@ const TIMEOUT_MS = 8000
  * ou quando o status não é 2xx.
  */
 export async function chamarPhp<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
-  const resposta = await fetch(`/api/${caminho}`, {
+  // Mesma origem por construção: no modo cpanel este código só roda no domínio
+  // do próprio site (cPanel), onde /api/*.php existe — nunca aponta para o
+  // backend do PocketBase.
+  const resposta = await fetch(`${window.location.origin}/api/${caminho}`, {
     credentials: 'include',
     ...opcoes,
     headers: {

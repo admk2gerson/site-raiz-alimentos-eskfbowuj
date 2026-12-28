@@ -188,14 +188,140 @@ extraído: volte à etapa 4.
 
 ---
 
-## Sobre o banco de dados
+## Dois modos de funcionamento
 
-As páginas **/produtos** (lista de produtos) e **/cadastrar** (cadastro de novos produtos) leem e
-gravam dados no banco da Skip Cloud. O site já está configurado com o endereço desse banco, então
-**não é preciso configurar nada no cPanel** para isso.
+O site pode funcionar de **duas maneiras**, e quem escolhe é o **modo do build** (um ajuste feito na
+hora de gerar os arquivos, na Etapa 1):
 
-- ✅ um produto cadastrado em `/cadastrar` aparece em `/produtos`;
-- ✅ a página inicial (`/`) não depende do banco: a seção "Preferidos da casa" é fixa no código.
+| Modo          | Onde ficam produtos e categorias                | Para quem é                                    |
+| ------------- | ----------------------------------------------- | ---------------------------------------------- |
+| **pocketbase** (padrão) | No banco da Skip Cloud, já configurado  | O site de testes (preview)                     |
+| **cpanel**    | No **banco MySQL do seu próprio cPanel**        | O site definitivo, na sua hospedagem           |
+
+No modo **pocketbase** não é preciso configurar nada no cPanel: produtos, categorias e o login de
+`/cadastrar` funcionam direto, sem banco próprio. É o modo com que o `npm run build` simples já
+gera o site.
+
+No modo **cpanel**, o site passa a usar o banco de dados **do seu cPanel**: o cadastro de
+`/cadastrar`, a página `/produtos` e os "Preferidos da casa" da página inicial leem e gravam
+nessas tabelas MySQL. É preciso rodar o instalador uma única vez (Parte D do bloco abaixo) para
+criar as tabelas e colocar os produtos atuais dentro delas.
+
+**Regra de ouro:** o modo é definido no build e não muda sozinho. Um site gerado em modo
+`pocketbase` continua lendo da Skip Cloud mesmo dentro do seu cPanel; um site gerado em modo
+`cpanel` usa **apenas** o banco do cPanel (não há retorno automático para a Skip Cloud, que
+estaria desatualizada em relação ao que você cadastrou).
+
+---
+
+## Migração para o cPanel (modo cpanel, passo a passo)
+
+Esta é a mudança definitiva para o site passar a usar o **seu próprio banco de dados**. É feita
+**uma única vez**; depois, os produtos e categorias que você cadastrar em `/cadastrar` ficam
+gravados no MySQL da sua hospedagem.
+
+### Parte A — Gerar o site no modo cpanel
+
+1. Siga a **Etapa 1** (baixar o projeto, instalar o Node.js, `npm install`) até o passo 4 do
+   item 1.3.
+2. No lugar de rodar `npm run build` direto, rode este comando (a única diferença é o texto
+   `VITE_API_MODE=cpanel` antes do comando, que diz ao site para usar o banco do cPanel):
+
+   ```bash
+   VITE_API_MODE=cpanel npm run build
+   ```
+
+   (No Windows, se o comando acima não funcionar, use:
+
+   ```bash
+   set VITE_API_MODE=cpanel&& npm run build
+   ```
+
+   na mesma linha, ou gere o site pelo **workflow do GitHub** na opção **modo_api: cpanel** —
+   aí você baixa o `.zip` pronto e pula as partes A e B inteiras.)
+
+3. A pasta `dist/` gerada é o site no modo cpanel. **Não rode `npm run build` de novo** sem o
+   prefixo, ou o site volta para o modo pocketbase.
+
+### Parte B — Subir o site E a pasta api/ para o cPanel
+
+Além do conteúdo normal da `dist/`, a migração precisa de duas coisas que ficam no projeto:
+
+- a pasta **`api/`** (arquivos `produtos.php`, `categorias.php`, `preferidos.php`, `auth.php`,
+  `_bootstrap.php` e `.htaccess`) — é o "programa do servidor" que conversa com o banco MySQL;
+- o arquivo **`instalar.php`** — que cria as tabelas e cadastra o admin.
+
+**Fazendo pelo workflow do GitHub** (recomendado): gere o site no modo cpanel pelo workflow; o
+`.zip` já sai **com a pasta `api/` e o `instalar.php` dentro** — basta extrair na `public_html`.
+
+**Fazendo manualmente:** monte o `.zip` assim, tudo na raiz dele:
+
+```text
+raiz-alimentos-site.zip
+├── index.html
+├── assets/
+├── .htaccess
+├── api/            ← copiada do projeto (6 arquivos, incluindo o .htaccess interno)
+└── instalar.php    ← copiado do projeto (pasta public_html do projeto)
+```
+
+Envie e extraia na `public_html` como nas etapas 3 e 4. No final, a `public_html` deve ficar assim:
+
+```text
+public_html/
+├── index.html
+├── assets/
+├── .htaccess
+├── api/            ← produtos.php, categorias.php, preferidos.php, auth.php, _bootstrap.php, .htaccess
+└── instalar.php
+```
+
+### Parte C — Criar o banco MySQL no cPanel
+
+1. No cPanel, abra **Bases de Dados → Manage My Databases** (ou "Bancos de Dados MySQL").
+2. Em **Create New Database**, digite um nome curto, ex.: `raiz`, e clique em **Create Database**.
+   O cPanel cria algo como `seuusuario_raiz` — **esse nome completo com prefixo** é o que você
+   vai usar.
+3. Ainda na mesma tela, em **MySQL Users → Add New User**, crie um usuário (ex.: `raiz`) e uma
+   **senha forte** (anote!). O usuário também sai com prefixo, ex.: `seuusuario_raiz`.
+4. Em **Add User To Database**, escolha o usuário criado e o banco criado, e clique em **Add**.
+   Na tela seguinte, marque **ALL PRIVILEGES** e confirme.
+
+### Parte D — Rodar o instalador (uma única vez)
+
+1. No navegador, acesse **`https://seudominio.com.br/instalar.php`**.
+2. Preencha o formulário:
+   - **Servidor MySQL (host):** deixe `localhost` (é o certo na esmagadora maioria das hospedagens);
+   - **Nome do banco:** o nome completo com prefixo, ex.: `seuusuario_raiz`;
+   - **Usuário do banco:** também com prefixo, ex.: `seuusuario_raiz`;
+   - **Senha do banco:** a senha que você anotou no passo C-3;
+   - **Senha do admin do site:** uma senha de pelo menos 8 letras para o login de `/cadastrar`
+     (o e-mail desse admin é fixo: `comercial@raizalimentos.com.br`). Digite duas vezes.
+3. Clique em **Instalar**. A tela de confirmação mostra as 6 categorias e os 6 produtos gravados.
+   Você pode rodar de novo sem medo: nada é duplicado (tabelas com `IF NOT EXISTS`, dados só
+   entram em tabelas vazias e o admin não é recriado).
+4. **Apague o `instalar.php`** do servidor pelo Gerenciador de Arquivos (ele contém o acesso ao
+   banco e não pode ficar público). Se um dia precisar rodar de novo, é só subir o arquivo de novo.
+5. Faça o login em **`/cadastrar`** com `comercial@raizalimentos.com.br` e a senha que você
+   definiu. Pode trocar a senha depois na própria página.
+
+### Parte E — Conferir
+
+- ✅ `https://seudominio.com.br` abre com os "Preferidos da casa" (torresmo, cachaça e kit presente);
+- ✅ `/produtos` mostra os 6 produtos e o filtro por categoria funciona;
+- ✅ `/cadastrar` pede login e, dentro, permite criar/editar produtos e categorias;
+- ✅ um produto criado em `/cadastrar` aparece na hora em `/produtos` (são o mesmo banco).
+
+Se `/produtos` abrir mas a lista vier vazia ou der erro ao cadastrar, quase sempre é
+`api/config.php` errado: rode o `instalar.php` de novo marcando **"Substituir config.php"**.
+
+---
+
+## Voltar para o modo pocketbase (se precisar)
+
+Para gerar de novo o site que usa o banco da Skip Cloud (por exemplo, para o preview), basta
+rodar `npm run build` **sem** o prefixo `VITE_API_MODE=cpanel` — ou gerar pelo workflow do GitHub
+com **modo_api: pocketbase**. Nada no cPanel precisa ser desfeito.
 
 ---
 
@@ -212,10 +338,10 @@ Sempre que o site for alterado pelo desenvolvedor:
 
 ## Resumo rápido
 
-| O que          | Onde                                                       |
-| -------------- | ---------------------------------------------------------- |
-| Gerar o site   | Pasta `dist/` (com `npm install` e `npm run build`)        |
-| Compactar      | Conteúdo de `dist/` (incluindo o `.htaccess`) em um `.zip` |
-| Enviar         | cPanel → Gerenciador de Arquivos → `public_html`           |
-| Arquivo oculto | `.htaccess` (ativar "Mostrar arquivos ocultos" para ver)   |
-| Banco de dados | Skip Cloud, acessado automaticamente pelo site             |
+| O que          | Onde                                                         |
+| -------------- | ------------------------------------------------------------ |
+| Gerar o site   | Pasta `dist/` (`npm run build`, com o modo desejado)         |
+| Compactar      | Conteúdo de `dist/` + pasta `api/` + `instalar.php` num `.zip` |
+| Enviar         | cPanel → Gerenciador de Arquivos → `public_html`             |
+| Arquivo oculto | `.htaccess` (ativar "Mostrar arquivos ocultos" para ver)     |
+| Banco de dados | Modo **pocketbase**: Skip Cloud (nada a configurar). Modo **cpanel**: MySQL do próprio cPanel, criado pelo `instalar.php` |
