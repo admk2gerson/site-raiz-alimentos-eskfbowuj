@@ -1,19 +1,23 @@
-# Protege arquivos internos da API Raiz Alimentos.
+# Segurança Máxima - API Raiz Alimentos
+# Proteção por Lista Branca: bloqueia acesso direto a qualquer arquivo desta pasta,
+# permitindo estritamente apenas os quatro endpoints públicos da API.
+
 <IfModule mod_authz_core.c>
-    <Files "config.php">
-        Require all denied
-    </Files>
-    <Files "erros.log">
-        Require all denied
-    </Files>
+    # Bloqueia tudo por padrão
+    Require all denied
+    
+    # Permite apenas os endpoints públicos
+    <FilesMatch "^(produtos\.php|categorias\.php|auth\.php|preferidos\.php)$">
+        Require all allowed
+    </FilesMatch>
 </IfModule>
+
 <IfModule !mod_authz_core.c>
-    <Files "config.php">
-        Order allow,deny
-        Deny from all
-    </Files>
-    <Files "erros.log">
-        Order allow,deny
-        Deny from all
-    </Files>
+    # Compatibilidade com Apache mais antigo
+    Order Deny,Allow
+    Deny from all
+    
+    <FilesMatch "^(produtos\.php|categorias\.php|auth\.php|preferidos\.php)$">
+        Allow from all
+    </FilesMatch>
 </IfModule>

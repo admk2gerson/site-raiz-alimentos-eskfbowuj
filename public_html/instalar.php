@@ -245,22 +245,27 @@ function gravarConfig(string $host, string $banco, string $usuario, string $senh
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $host = trim((string) ($_POST['host'] ?? 'localhost'));
-    $banco = trim((string) ($_POST['banco'] ?? ''));
-    $usuario = trim((string) ($_POST['usuario'] ?? ''));
-    $senhaBanco = (string) ($_POST['senha_banco'] ?? '');
-    $senhaAdmin = (string) ($_POST['senha_admin'] ?? '');
-    $senhaAdmin2 = (string) ($_POST['senha_admin2'] ?? '');
-    $substituirConfig = !empty($_POST['substituir_config']);
+    $temConfig = file_exists(__DIR__ . '/api/config.php');
+    if ($temConfig) {
+        $erros[] = 'A instalação já foi realizada anteriormente. Por segurança, para rodar o instalador novamente, você deve remover o arquivo api/config.php manualmente pelo painel do cPanel.';
+    } else {
+        $host = trim((string) ($_POST['host'] ?? 'localhost'));
+        $banco = trim((string) ($_POST['banco'] ?? ''));
+        $usuario = trim((string) ($_POST['usuario'] ?? ''));
+        $senhaBanco = (string) ($_POST['senha_banco'] ?? '');
+        $senhaAdmin = (string) ($_POST['senha_admin'] ?? '');
+        $senhaAdmin2 = (string) ($_POST['senha_admin2'] ?? '');
+        $substituirConfig = !empty($_POST['substituir_config']);
 
-    if ($banco === '' || $usuario === '') {
-        $erros[] = 'Informe o nome do banco, o usuário e a senha do MySQL (criados em "Manage My Databases" no cPanel).';
-    }
-    if (strlen($senhaAdmin) < 8) {
-        $erros[] = 'A senha do admin deve ter pelo menos 8 letras.';
-    }
-    if ($senhaAdmin !== $senhaAdmin2) {
-        $erros[] = 'As duas senhas do admin não conferem.';
+        if ($banco === '' || $usuario === '') {
+            $erros[] = 'Informe o nome do banco, o usuário e a senha do MySQL (criados em "Manage My Databases" no cPanel).';
+        }
+        if (strlen($senhaAdmin) < 8) {
+            $erros[] = 'A senha do admin deve ter pelo menos 8 letras.';
+        }
+        if ($senhaAdmin !== $senhaAdmin2) {
+            $erros[] = 'As duas senhas do admin não conferem.';
+        }
     }
 
     if (!$erros) {
@@ -280,6 +285,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             criarAdmin($pdo, $senhaAdmin, $log);
             gravarConfig($host, $banco, $usuario, $senhaBanco, $substituirConfig, $log);
             $pronto = true;
+            // Auto-destruição por motivos de segurança física
+            @unlink(__FILE__);
+            $log[] = 'Para sua segurança máxima, este arquivo (instalar.php) se auto-destruiu com sucesso do servidor!';
         } catch (Throwable $t) {
             $erros[] = 'Erro na instalação: ' . $t->getMessage();
         }
@@ -359,6 +367,15 @@ $temConfig = file_exists(__DIR__ . '/api/config.php');
 <?php foreach ($erros as $erro): ?>
     <div class="erro"><?= e($erro) ?></div>
 <?php endforeach; ?>
+
+<?php if ($temConfig): ?>
+    <div class="erro" style="background:#fff3cd;border:1px solid #ffeeba;color:#856404;padding:18px;border-radius:8px;">
+        <h3 style="margin-top:0;">⚠️ Instalação Bloqueada</h3>
+        <p>Detectamos que a configuração da API (<code>api/config.php</code>) já existe no servidor.</p>
+        <p><strong>Por motivos de segurança, o formulário de instalação foi desativado.</strong> Isso evita que atacantes ou terceiros reconfigurassem o banco de dados ou alterassem suas credenciais.</p>
+        <p>Se você precisa reinstalar ou reconfigurar o sistema, acesse o <strong>Gerenciador de Arquivos do cPanel</strong> (ou via FTP/SSH) e <strong>remova o arquivo <code>api/config.php</code></strong>. Em seguida, atualize esta página para prosseguir.</p>
+    </div>
+<?php else: ?>
     <form method="post" autocomplete="off">
         <label for="host">Servidor MySQL (host)</label>
         <input type="text" id="host" name="host" value="localhost" autocomplete="off">
@@ -378,17 +395,11 @@ $temConfig = file_exists(__DIR__ . '/api/config.php');
         <label for="senha_admin2">Repita a senha do admin</label>
         <input type="password" id="senha_admin2" name="senha_admin2" autocomplete="new-password">
 
-<?php if ($temConfig): ?>
-        <label style="font-weight:400">
-            <input type="checkbox" name="substituir_config" value="1">
-            Substituir o api/config.php existente (marque só se mudou as credenciais do banco)
-        </label>
-<?php endif; ?>
-
         <button type="submit">Instalar</button>
     </form>
     <p style="font-size:13px;color:#6b5d4d">Nada é duplicado se você rodar de novo: tabelas com
        <em>IF NOT EXISTS</em>, dados só entram em tabelas vazias e o admin não é recriado.</p>
+<?php endif; ?>
 <?php endif; ?>
 </div>
 </body>

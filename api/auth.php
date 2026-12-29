@@ -27,9 +27,18 @@ $acao = (string) ($dados['acao'] ?? '');
 
 if ($acao === 'quem-sou') {
     if (isset($_SESSION['admin_id'])) {
-        enviarJson(['id' => (string) $_SESSION['admin_id'], 'email' => (string) $_SESSION['admin_email']]);
+        enviarJson([
+            'ok' => true,
+            'admin' => [
+                'id' => (string) $_SESSION['admin_id'],
+                'email' => (string) $_SESSION['admin_email']
+            ]
+        ]);
     } else {
-        enviarJson(null);
+        enviarJson([
+            'ok' => true,
+            'admin' => null
+        ]);
     }
     exit;
 }
@@ -54,6 +63,8 @@ if ($acao === 'login') {
     $usuario = $stmt->fetch();
 
     if (!$usuario || !password_verify($senha, (string) $usuario['senha_hash'])) {
+        // Delay incremental simples para mitigar brute force (Segurança)
+        sleep(1);
         registrarErro('auth.php: login inválido para ' . $email);
         respostaErro(401, 'E-mail ou senha incorretos.');
     }
@@ -62,7 +73,13 @@ if ($acao === 'login') {
     $_SESSION['admin_id'] = (int) $usuario['id'];
     $_SESSION['admin_email'] = (string) $usuario['email'];
 
-    enviarJson(['id' => (string) $usuario['id'], 'email' => (string) $usuario['email']]);
+    enviarJson([
+        'ok' => true,
+        'admin' => [
+            'id' => (string) $usuario['id'],
+            'email' => (string) $usuario['email']
+        ]
+    ]);
     exit;
 }
 
@@ -85,7 +102,13 @@ if ($acao === 'trocar-senha') {
     $stmt = $pdo->prepare('UPDATE admin_usuarios SET senha_hash = ?, atualizado_em = NOW() WHERE id = ?');
     $stmt->execute([password_hash($nova, PASSWORD_DEFAULT), $adminId]);
 
-    enviarJson(['id' => (string) $adminId, 'email' => (string) $usuario['email']]);
+    enviarJson([
+        'ok' => true,
+        'admin' => [
+            'id' => (string) $adminId,
+            'email' => (string) $usuario['email']
+        ]
+    ]);
     exit;
 }
 

@@ -1,52 +1,20 @@
 /**
- * Cliente da fonte de dados do site, em DUAS FASES controladas por uma única
- * variável de ambiente no build:
- *
- *   VITE_API_MODE=pocketbase  (default) — tudo lido/gravado no PocketBase da
- *   Skip. É o modo atual: o preview e o site funcionam sem nada no cPanel.
- *
- *   VITE_API_MODE=cpanel — leitura e escrita vão para a API PHP na MESMA
- *   ORIGEM (/api/*.php), instalada pelo instalar.php na hospedagem cPanel.
- *
- * No modo "pocketbase" a API PHP nem é tentada. No modo "cpanel" a API PHP é a
- * única fonte: se ela estiver fora do ar, o erro é mostrado (não há retorno
- * silencioso ao PocketBase, que estaria desatualizado).
+ * Cliente da fonte de dados do site - 100% cPanel (API PHP local em /api/*.php).
  */
 
-import pb from '@/lib/pocketbase/client'
-import type { Produto, ProdutoRecord } from '@/services/produtos'
+import type { Produto } from '@/services/produtos'
 import type { Categoria } from '@/services/categorias'
 
-/** Modo da fonte de dados, fixado no build. Default: pocketbase. */
-export type ModoApi = 'pocketbase' | 'cpanel'
-
-const MODO: ModoApi =
-  (import.meta.env.VITE_API_MODE as ModoApi | undefined) === 'cpanel' ? 'cpanel' : 'pocketbase'
-
-/** true quando o site roda apontando para a API PHP do cPanel. */
-export const modoCpanel: boolean = MODO === 'cpanel'
-
-/** true quando a API PHP pode ser chamada (modo cpanel). */
-export function apiPhpAtiva(): boolean {
-  return modoCpanel
-}
-
-/** Descrição do modo, para diagnóstico em tela (se um dia fizer falta). */
-export function modoAtual(): ModoApi {
-  return MODO
-}
+/** true quando o site roda apontando para a API PHP do cPanel (sempre true agora). */
+export const modoCpanel = true
 
 const TIMEOUT_MS = 8000
 
 /**
  * Chama um endpoint da API PHP (mesma origem, ex. "produtos.php"). Lança erro
- * quando a resposta não é JSON válido (ex.: o servidor respondeu HTML de 404)
- * ou quando o status não é 2xx.
+ * quando a resposta não é JSON válido ou quando o status não é 2xx.
  */
 export async function chamarPhp<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
-  // Mesma origem por construção: no modo cpanel este código só roda no domínio
-  // do próprio site (cPanel), onde /api/*.php existe — nunca aponta para o
-  // backend do PocketBase.
   const resposta = await fetch(`${window.location.origin}/api/${caminho}`, {
     credentials: 'include',
     ...opcoes,
@@ -87,22 +55,6 @@ export class ApiErroPhp extends Error {
   }
 }
 
-/**
- *Executa a ação na fonte configurada:
- * - modo pocketbase: só a ação do PocketBase (a do PHP nem é chamada);
- * - modo cpanel: só a ação da API PHP.
- * Mantida com essa assinatura para os services não precisarem de `if` próprio.
- */
-export async function comFallback<T>(
-  acaoPhp: () => Promise<T>,
-  acaoPocketBase: () => Promise<T>,
-): Promise<T> {
-  if (modoCpanel) {
-    return acaoPhp()
-  }
-  return acaoPocketBase()
-}
-
 /* ------------------------------------------------------------------ */
 /* Conversões de formato entre a API PHP e os tipos usados no site.    */
 /* ------------------------------------------------------------------ */
@@ -117,7 +69,7 @@ export function nomeCategoria(
   return categoria !== '' ? categoria : 'Sem categoria'
 }
 
-/** Produto da API PHP → Produto do site (mesmos campos do PocketBase). */
+/** Produto da API PHP → Produto do site. */
 export function produtoPhpParaProduto(p: ProdutoPhp): Produto {
   return {
     id: p.id,
@@ -164,27 +116,6 @@ export function categoriaPhpParaCategoria(c: CategoriaPhp): Categoria {
     nome: c.nome,
     slug: c.slug,
     ordem: c.ordem,
-  }
-}
-
-/** Converte um registro do PocketBase no Produto do site (atalho p/ services). */
-export function registroParaProduto(
-  rec: ProdutoRecord,
-  nomesPorId: Record<string, string> = {},
-): Produto {
-  const relId = typeof rec.categoria_rel === 'string' ? rec.categoria_rel : ''
-  return {
-    id: rec.id,
-    nome: rec.nome,
-    slug: rec.slug,
-    descricao: rec.descricao,
-    preco: Number(rec.preco),
-    categoria: rec.categoria ?? '',
-    categoriaRel: relId,
-    categoriaNome: nomesPorId[relId] ?? ((rec.categoria ?? '') || 'Sem categoria'),
-    foto: rec.foto,
-    destaque: rec.destaque ?? false,
-    ordem: rec.ordem ?? 0,
   }
 }
 
