@@ -43,7 +43,6 @@ import { TrocarSenha } from '@/components/cadastro/TrocarSenha'
 import { listarCategorias, type Categoria } from '@/services/categorias'
 
 export default function Cadastrar() {
-  const rootRef = useReveal<HTMLDivElement>()
   const { admin, atualizarConta } = useSessao()
 
   // Sem sessão de administrador, o que aparece é a tela de login — a área de
@@ -52,11 +51,11 @@ export default function Cadastrar() {
     return <TelaLogin aoEntrar={atualizarConta} />
   }
 
-  return <PainelCadastro />
+  return <PainelCadastro aoSair={() => atualizarConta(null)} />
 }
 
 /** Área de gerenciamento de produtos e categorias (só montada com sessão ativa). */
-function PainelCadastro() {
+function PainelCadastro({ aoSair }: { aoSair: () => void }) {
   const rootRef = useReveal<HTMLDivElement>()
   const [cadastrado, setCadastrado] = useState<string | null>(null)
   const [erroServidor, setErroServidor] = useState<string | null>(null)
@@ -108,6 +107,11 @@ function PainelCadastro() {
     }
   }
 
+  async function encerrarSessao() {
+    await sair()
+    aoSair()
+  }
+
   return (
     <div ref={rootRef} className="bg-background">
       {/* Cabeçalho */}
@@ -126,7 +130,7 @@ function PainelCadastro() {
             <TrocarSenha aoTrocar={carregarCategorias} />
             <Button
               type="button"
-              onClick={sair}
+              onClick={encerrarSessao}
               variant="outline"
               size="sm"
               className="rounded-full border-[1.5px] border-foreground/50 font-carimbo text-xs"

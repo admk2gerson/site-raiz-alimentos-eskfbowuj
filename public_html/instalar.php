@@ -11,8 +11,8 @@
  *   4. insere as 6 categorias e os 6 produtos atuais do catálogo;
  *   5. mostra a tela de confirmação com os dados gravados.
  *
- * É idempotente: pode ser executado de novo sem duplicar nada — e só grava
- * dados em tabelas que ainda estavam vazias.
+ * Só pode ser executado quando api/config.php ainda não existe. As tabelas
+ * são criadas se necessário e os dados iniciais só entram em tabelas vazias.
  *
  * IMPORTANTE: apague este arquivo do servidor depois da instalação.
  */
@@ -27,7 +27,6 @@ $erros = [];
 $log = [];
 $pronto = false;
 $pdo = null;
-$substituirConfig = false;
 
 /** Escapa texto para sair no HTML. */
 function e(?string $t): string
@@ -221,11 +220,11 @@ function criarAdmin(PDO $pdo, string $senha, array &$log): void
 }
 
 /** Grava api/config.php com as credenciais (var_export gera PHP válido). */
-function gravarConfig(string $host, string $banco, string $usuario, string $senha, bool $substituir, array &$log): void
+function gravarConfig(string $host, string $banco, string $usuario, string $senha, array &$log): void
 {
     $caminho = __DIR__ . '/api/config.php';
-    if (file_exists($caminho) && !$substituir) {
-        $log[] = 'api/config.php já existia — mantido (marque "Substituir config.php" para atualizar).';
+    if (file_exists($caminho)) {
+        $log[] = 'api/config.php já existia — mantido sem alteração.';
         return;
     }
     $conteudo = "<?php\n\n// Gerado pelo instalar.php — credenciais do MySQL do cPanel.\n"
@@ -247,7 +246,7 @@ function gravarConfig(string $host, string $banco, string $usuario, string $senh
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $temConfig = file_exists(__DIR__ . '/api/config.php');
     if ($temConfig) {
-        $erros[] = 'A instalação já foi realizada anteriormente. Por segurança, para rodar o instalador novamente, você deve remover o arquivo api/config.php manualmente pelo painel do cPanel.';
+        $erros[] = 'A instalação já foi realizada. Não remova api/config.php para redefinir a senha; use o script api/redefinir-senha-cli.php pelo Terminal do cPanel.';
     } else {
         $host = trim((string) ($_POST['host'] ?? 'localhost'));
         $banco = trim((string) ($_POST['banco'] ?? ''));
@@ -255,13 +254,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $senhaBanco = (string) ($_POST['senha_banco'] ?? '');
         $senhaAdmin = (string) ($_POST['senha_admin'] ?? '');
         $senhaAdmin2 = (string) ($_POST['senha_admin2'] ?? '');
-        $substituirConfig = !empty($_POST['substituir_config']);
-
         if ($banco === '' || $usuario === '') {
             $erros[] = 'Informe o nome do banco, o usuário e a senha do MySQL (criados em "Manage My Databases" no cPanel).';
         }
-        if (strlen($senhaAdmin) < 8) {
-            $erros[] = 'A senha do admin deve ter pelo menos 8 letras.';
+        if (mb_strlen($senhaAdmin, 'UTF-8') < 8) {
+            $erros[] = 'A senha do admin deve ter pelo menos 8 caracteres.';
         }
         if ($senhaAdmin !== $senhaAdmin2) {
             $erros[] = 'As duas senhas do admin não conferem.';
@@ -283,13 +280,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             semearCategorias($pdo, $log);
             semearProdutos($pdo, $log);
             criarAdmin($pdo, $senhaAdmin, $log);
-            gravarConfig($host, $banco, $usuario, $senhaBanco, $substituirConfig, $log);
+            gravarConfig($host, $banco, $usuario, $senhaBanco, $log);
             $pronto = true;
             // Auto-destruição por motivos de segurança física
             @unlink(__FILE__);
             $log[] = 'Para sua segurança máxima, este arquivo (instalar.php) se auto-destruiu com sucesso do servidor!';
         } catch (Throwable $t) {
-            $erros[] = 'Erro na instalação: ' . $t->getMessage();
+            error_log('Instalador Raiz Alimentos: ' . $t->getMessage());
+            $erros[] = 'Falha na instalação. Confira as credenciais e privilégios MySQL; detalhes técnicos foram enviados ao log de erros do PHP.';
         }
     }
 }
@@ -372,8 +370,8 @@ $temConfig = file_exists(__DIR__ . '/api/config.php');
     <div class="erro" style="background:#fff3cd;border:1px solid #ffeeba;color:#856404;padding:18px;border-radius:8px;">
         <h3 style="margin-top:0;">⚠️ Instalação Bloqueada</h3>
         <p>Detectamos que a configuração da API (<code>api/config.php</code>) já existe no servidor.</p>
-        <p><strong>Por motivos de segurança, o formulário de instalação foi desativado.</strong> Isso evita que atacantes ou terceiros reconfigurassem o banco de dados ou alterassem suas credenciais.</p>
-        <p>Se você precisa reinstalar ou reconfigurar o sistema, acesse o <strong>Gerenciador de Arquivos do cPanel</strong> (ou via FTP/SSH) e <strong>remova o arquivo <code>api/config.php</code></strong>. Em seguida, atualize esta página para prosseguir.</p>
+        <p><strong>Por motivos de segurança, o formulário de instalação foi desativado.</strong> Isso evita que terceiros reconfigurem o banco de dados ou alterem suas credenciais.</p>
+        <p>Não remova <code>api/config.php</code> para trocar a senha do administrador. Use <code>php api/redefinir-senha-cli.php</code> pelo Terminal do cPanel. Para corrigir as credenciais MySQL, atualize <code>api/config.php</code> pelo Gerenciador de Arquivos com os dados corretos.</p>
     </div>
 <?php else: ?>
     <form method="post" autocomplete="off">
@@ -389,7 +387,7 @@ $temConfig = file_exists(__DIR__ . '/api/config.php');
         <label for="senha_banco">Senha do usuário do banco</label>
         <input type="password" id="senha_banco" name="senha_banco" autocomplete="new-password">
 
-        <label for="senha_admin">Senha do admin do site (<?= e(EMAIL_ADMIN) ?>) — mínimo 8 letras</label>
+        <label for="senha_admin">Senha do admin do site (<?= e(EMAIL_ADMIN) ?>) — mínimo 8 caracteres</label>
         <input type="password" id="senha_admin" name="senha_admin" autocomplete="new-password">
 
         <label for="senha_admin2">Repita a senha do admin</label>
@@ -397,8 +395,9 @@ $temConfig = file_exists(__DIR__ . '/api/config.php');
 
         <button type="submit">Instalar</button>
     </form>
-    <p style="font-size:13px;color:#6b5d4d">Nada é duplicado se você rodar de novo: tabelas com
-       <em>IF NOT EXISTS</em>, dados só entram em tabelas vazias e o admin não é recriado.</p>
+    <p style="font-size:13px;color:#6b5d4d">O instalador só funciona antes da configuração inicial.
+       Ele cria tabelas ausentes, insere o catálogo apenas quando as tabelas estão vazias e não
+       altera a senha de uma conta admin já existente.</p>
 <?php endif; ?>
 <?php endif; ?>
 </div>

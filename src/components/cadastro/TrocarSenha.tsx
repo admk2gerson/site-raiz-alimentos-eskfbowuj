@@ -27,7 +27,7 @@ import { trocarSenha } from '@/services/auth'
 const formSchemaTroca = z
   .object({
     senhaAtual: z.string().min(1, 'Informe a senha atual'),
-    nova: z.string().min(8, 'A nova senha deve ter pelo menos 8 letras'),
+    nova: z.string().min(8, 'A nova senha deve ter pelo menos 8 caracteres'),
     confirma: z.string().min(1, 'Confirme a nova senha'),
   })
   .refine((v) => v.nova === v.confirma, {
@@ -96,7 +96,7 @@ export function TrocarSenha({ aoTrocar }: Props) {
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-foreground">Trocar senha</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Use pelo menos 8 letras. Você continua logado após a troca.
+            Use pelo menos 8 caracteres. Você continua logado após a troca.
           </DialogDescription>
         </DialogHeader>
 

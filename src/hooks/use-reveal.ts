@@ -32,8 +32,41 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>() {
       { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
     )
 
-    targets.forEach((el) => observador.observe(el))
-    return () => observador.disconnect()
+    const observados = new WeakSet<HTMLElement>()
+    const observarRevelacoes = (container: ParentNode) => {
+      const novos = container.querySelectorAll<HTMLElement>('.reveal')
+      novos.forEach((el) => {
+        if (!observados.has(el)) {
+          observados.add(el)
+          observador.observe(el)
+        }
+      })
+    }
+
+    targets.forEach((el) => {
+      observados.add(el)
+      observador.observe(el)
+    })
+
+    const mudancas = new MutationObserver((registros) => {
+      registros.forEach((registro) => {
+        registro.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement) {
+            if (node.matches('.reveal') && !observados.has(node)) {
+              observados.add(node)
+              observador.observe(node)
+            }
+            observarRevelacoes(node)
+          }
+        })
+      })
+    })
+    mudancas.observe(root, { childList: true, subtree: true })
+
+    return () => {
+      mudancas.disconnect()
+      observador.disconnect()
+    }
   }, [])
 
   return ref

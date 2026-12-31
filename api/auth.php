@@ -88,8 +88,8 @@ if ($acao === 'trocar-senha') {
     $senhaAtual = (string) ($dados['senhaAtual'] ?? '');
     $nova = (string) ($dados['nova'] ?? '');
 
-    if (strlen($nova) < 8) {
-        respostaErro(400, 'A nova senha deve ter pelo menos 8 letras.');
+    if (mb_strlen($nova, 'UTF-8') < 8) {
+        respostaErro(400, 'A nova senha deve ter pelo menos 8 caracteres.');
     }
 
     $stmt = $pdo->prepare('SELECT * FROM admin_usuarios WHERE id = ? LIMIT 1');

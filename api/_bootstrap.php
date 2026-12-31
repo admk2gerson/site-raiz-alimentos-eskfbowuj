@@ -72,6 +72,7 @@ function raiz_db(): PDO
                 ]
             );
         } catch (PDOException $e) {
+            error_log('raiz_db: falha na conexão MySQL: ' . $e->getMessage());
             raiz_erro('Não foi possível conectar ao banco de dados. Confira o api/config.php (rode o instalar.php).', 500);
         }
     }

@@ -122,10 +122,13 @@ Este template inclui uma biblioteca completa de componentes Shadcn UI baseados e
 
 ## 📦 Build e Deploy
 
-Para criar uma build otimizada para produção:
+Para criar uma build otimizada do frontend:
 
 ```bash
 npm run build
 ```
 
-Os arquivos otimizados serão gerados na pasta `dist/` e estarão prontos para deploy.
+Os arquivos otimizados serão gerados na pasta `dist/`. Ela contém somente o frontend; não publique
+apenas esse diretório no cPanel. O site de produção também precisa dos arquivos PHP em `api/` e do
+instalador inicial `public_html/instalar.php`. Consulte o [guia de deploy](./README-DEPLOY.md) e
+use um dos workflows que gera o pacote cPanel completo.

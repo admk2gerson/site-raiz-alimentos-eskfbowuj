@@ -33,7 +33,7 @@ export function useSessao() {
     }
   }, [])
 
-  const atualizarConta = useCallback((conta: Admin) => {
+  const atualizarConta = useCallback((conta: Admin | null) => {
     setAdmin(conta)
   }, [])
 
