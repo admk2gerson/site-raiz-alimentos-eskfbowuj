@@ -2,11 +2,7 @@
  * Produtos — fonte de dados 100% cPanel (API PHP em /api/produtos.php).
  */
 
-import {
-  chamarPhp,
-  produtoPhpParaProduto,
-  type ProdutoPhp,
-} from '@/services/api-client'
+import { chamarPhp, produtoPhpParaProduto, type ProdutoPhp } from '@/services/api-client'
 
 /** Produto como o site usa. */
 export interface Produto {
@@ -46,4 +42,35 @@ export async function vincularCategoria(id: string, categoriaRel: string): Promi
     body: JSON.stringify({ categoriaId: categoriaRel === '' ? null : categoriaRel }),
   })
   return produtoPhpParaProduto(r)
+}
+
+/** Atualiza os dados editáveis de um produto. */
+export async function atualizarProduto(
+  id: string,
+  dados: {
+    nome: string
+    descricao: string
+    preco: number
+    categoriaId: string
+    categoria: string
+    foto: string
+  },
+): Promise<Produto> {
+  const r = await chamarPhp<ProdutoPhp>(`produtos.php?id=${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      nome: dados.nome,
+      descricao: dados.descricao,
+      preco: dados.preco,
+      categoria: dados.categoria,
+      categoriaId: dados.categoriaId === '' ? null : dados.categoriaId,
+      foto: dados.foto,
+    }),
+  })
+  return produtoPhpParaProduto(r)
+}
+
+/** Exclui um produto. */
+export async function excluirProduto(id: string): Promise<void> {
+  await chamarPhp<null>(`produtos.php?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

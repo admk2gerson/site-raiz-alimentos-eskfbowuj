@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Loader2, LogOut, PackagePlus } from 'lucide-react'
+import { CheckCircle2, Loader2, LogOut, PackagePlus, Save, X } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
@@ -33,6 +33,7 @@ import {
   type FormProduto,
 } from '@/lib/produto-form'
 import { cadastrarProduto } from '@/services/cadastrar-produto'
+import { atualizarProduto, type Produto } from '@/services/produtos'
 import { useReveal } from '@/hooks/use-reveal'
 import { useSessao } from '@/hooks/use-sessao'
 import { sair } from '@/services/auth'
@@ -57,9 +58,13 @@ export default function Cadastrar() {
 /** Área de gerenciamento de produtos e categorias (só montada com sessão ativa). */
 function PainelCadastro({ aoSair }: { aoSair: () => void }) {
   const rootRef = useReveal<HTMLDivElement>()
-  const [cadastrado, setCadastrado] = useState<string | null>(null)
+  const [sucesso, setSucesso] = useState<{ nome: string; tipo: 'criado' | 'atualizado' } | null>(
+    null,
+  )
   const [erroServidor, setErroServidor] = useState<string | null>(null)
   const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [produtoEditando, setProdutoEditando] = useState<Produto | null>(null)
+  const [revisaoProdutos, setRevisaoProdutos] = useState(0)
 
   /** Recarrega as categorias do banco (na carga e após criar, editar ou excluir). */
   const carregarCategorias = useCallback(() => {
@@ -73,7 +78,14 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
   }, [carregarCategorias])
 
   /** O select guarda o id de uma categoria do banco; sem banco, o nome da lista antiga. */
-  const categoriaDoBanco = (valor: string) => categorias.some((c) => c.id === valor)
+  const categoriaDoBanco = (valor: string) =>
+    categorias.some((c) => c.id === valor) || produtoEditando?.categoriaRel === valor
+  const valorCategoriaAntiga = Boolean(
+    produtoEditando?.categoria &&
+    !categoriaDoBanco(produtoEditando.categoria) &&
+    (categorias.length > 0 ||
+      !CATEGORIAS_PRODUTO.some((categoria) => categoria === produtoEditando.categoria)),
+  )
 
   const form = useForm<FormProduto>({
     resolver: zodResolver(formSchemaProduto),
@@ -89,22 +101,59 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
 
   async function onSubmit(values: FormProduto) {
     setErroServidor(null)
+    setSucesso(null)
     try {
-      const produto = await cadastrarProduto({
+      const dados = {
         nome: values.nome,
         descricao: values.descricao,
         preco: precoParaNumero(values.preco),
         categoriaId: categoriaDoBanco(values.categoria) ? values.categoria : '',
         categoria: categoriaDoBanco(values.categoria) ? '' : values.categoria,
-        foto: values.foto,
-      })
-      setCadastrado(produto.nome)
+        foto: values.foto ?? '',
+      }
+
+      if (produtoEditando) {
+        const produto = await atualizarProduto(produtoEditando.id, dados)
+        setSucesso({ nome: produto.nome, tipo: 'atualizado' })
+        setProdutoEditando(null)
+      } else {
+        const produto = await cadastrarProduto(dados)
+        setSucesso({ nome: produto.nome, tipo: 'criado' })
+      }
       form.reset()
+      setRevisaoProdutos((revisao) => revisao + 1)
     } catch {
       setErroServidor(
         'Não foi possível salvar agora. Confira os campos e tente de novo em alguns instantes.',
       )
     }
+  }
+
+  function iniciarEdicao(produto: Produto) {
+    setProdutoEditando(produto)
+    setSucesso(null)
+    setErroServidor(null)
+    form.reset({
+      nome: produto.nome,
+      descricao: produto.descricao,
+      preco: produto.preco.toFixed(2).replace('.', ','),
+      categoria: produto.categoriaRel || produto.categoria,
+      foto: FOTOS_PRODUTO.find((foto) => foto === produto.foto),
+    })
+    document.getElementById('formulario-produto')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+
+  function cancelarEdicao() {
+    setProdutoEditando(null)
+    setErroServidor(null)
+    form.reset()
+  }
+
+  function aoExcluirProduto(id: string) {
+    if (produtoEditando?.id === id) cancelarEdicao()
   }
 
   async function encerrarSessao() {
@@ -144,10 +193,11 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
 
       {/* Formulário */}
       <section
+        id="formulario-produto"
         aria-label="Formulário de cadastro de produto"
         className="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20 lg:px-12"
       >
-        {cadastrado && (
+        {sucesso && (
           <div
             role="status"
             className="borda-viva mb-10 flex items-start gap-3 rounded-2xl bg-card p-5"
@@ -155,18 +205,20 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-oliva" aria-hidden="true" />
             <div className="text-sm">
               <p className="font-display text-lg font-semibold text-foreground">
-                “{cadastrado}” cadastrado!
+                “{sucesso.nome}” {sucesso.tipo === 'criado' ? 'cadastrado' : 'atualizado'}!
               </p>
-              <p className="mt-1 text-muted-foreground">
-                Ele já está no catálogo —{' '}
-                <Link
-                  to="/produtos"
-                  className="font-medium text-terracota underline-offset-4 hover:underline"
-                >
-                  ver na página de produtos
-                </Link>
-                .
-              </p>
+              {sucesso.tipo === 'criado' && (
+                <p className="mt-1 text-muted-foreground">
+                  Ele já está no catálogo —{' '}
+                  <Link
+                    to="/produtos"
+                    className="font-medium text-terracota underline-offset-4 hover:underline"
+                  >
+                    ver na página de produtos
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -280,6 +332,17 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
                                 {cat}
                               </SelectItem>
                             ))}
+                        {valorCategoriaAntiga && produtoEditando && (
+                          <SelectItem value={produtoEditando.categoria}>
+                            {produtoEditando.categoria} (sem vínculo)
+                          </SelectItem>
+                        )}
+                        {produtoEditando?.categoriaRel &&
+                          !categorias.some((cat) => cat.id === produtoEditando.categoriaRel) && (
+                            <SelectItem value={produtoEditando.categoriaRel}>
+                              {produtoEditando.categoriaNome}
+                            </SelectItem>
+                          )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -340,23 +403,40 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
               )}
             />
 
-            <Button
-              type="submit"
-              aria-disabled={isSubmitting}
-              className="min-h-12 w-full rounded-full bg-terracota font-carimbo text-xs text-creme hover:bg-terracota/90 sm:w-auto sm:px-10"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  Salvando…
-                </>
-              ) : (
-                <>
-                  <PackagePlus className="size-4" aria-hidden="true" />
-                  Cadastrar produto
-                </>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="submit"
+                aria-disabled={isSubmitting}
+                className="min-h-12 w-full rounded-full bg-terracota font-carimbo text-xs text-creme hover:bg-terracota/90 sm:w-auto sm:px-10"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    Salvando…
+                  </>
+                ) : (
+                  <>
+                    {produtoEditando ? (
+                      <Save className="size-4" aria-hidden="true" />
+                    ) : (
+                      <PackagePlus className="size-4" aria-hidden="true" />
+                    )}
+                    {produtoEditando ? 'Salvar alterações' : 'Cadastrar produto'}
+                  </>
+                )}
+              </Button>
+              {produtoEditando && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={cancelarEdicao}
+                  className="min-h-12 rounded-full"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                  Cancelar edição
+                </Button>
               )}
-            </Button>
+            </div>
           </form>
         </Form>
       </section>
@@ -386,7 +466,12 @@ function PainelCadastro({ aoSair }: { aoSair: () => void }) {
             Escolha a categoria de cada produto cadastrado.
           </p>
           <div className="mt-8">
-            <VincularCategorias categorias={categorias} />
+            <VincularCategorias
+              categorias={categorias}
+              revisao={revisaoProdutos}
+              onEditar={iniciarEdicao}
+              onExcluirConfirmado={aoExcluirProduto}
+            />
           </div>
         </div>
       </section>

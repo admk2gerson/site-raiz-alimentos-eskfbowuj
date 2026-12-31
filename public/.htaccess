@@ -1,6 +1,7 @@
 # Regras para o Apache (hospedagem cPanel) servir o site de página única (SPA).
 # Quando o endereço não corresponde a um arquivo ou pasta existente (ex.: /produtos, /cadastrar),
 # o servidor entrega o index.html e o React Router abre a página certa.
+# Não restringir métodos HTTP: /api/produtos.php usa PUT e DELETE para editar e excluir produtos.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
